@@ -1,0 +1,2240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مراقب السيرفر الحي | LIVE SERVER MONITOR</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<style>
+:root{
+  --bg-dark:#0a0e1a;
+  --bg-card:rgba(255,255,255,0.04);
+  --bg-card-hover:rgba(255,255,255,0.08);
+  --border:rgba(255,255,255,0.1);
+  --border-glow:rgba(99,179,237,0.3);
+  --accent-blue:#63b3ed;
+  --accent-cyan:#4fd1c5;
+  --accent-green:#68d391;
+  --accent-yellow:#f6e05e;
+  --accent-red:#fc8181;
+  --accent-purple:#b794f4;
+  --accent-orange:#f6ad55;
+  --text-primary:#e2e8f0;
+  --text-secondary:#a0aec0;
+  --text-muted:#718096;
+  --font-main:'Cairo','Tajawal',sans-serif;
+  --glass:blur(20px) saturate(180%);
+  --radius:16px;
+  /* Font scale tokens — easy to tune globally */
+  --fs-xs:   0.8rem;    /* was .72-.75 */
+  --fs-sm:   0.875rem;  /* was .78-.82 */
+  --fs-base: 0.95rem;   /* was .85-.88 */
+  --fs-md:   1.0rem;    /* was .9-.95 */
+  --fs-lg:   1.1rem;    /* was 1rem */
+  --fs-xl:   1.25rem;   /* titles */
+  --fs-2xl:  1.5rem;    /* speed values */
+  --fs-3xl:  2.2rem;    /* big KPI numbers */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{font-family:var(--font-main);background:var(--bg-dark);color:var(--text-primary);min-height:100vh;overflow-x:hidden;font-size:var(--fs-base);line-height:1.6}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 20%,rgba(99,179,237,.08) 0%,transparent 50%),radial-gradient(ellipse at 80% 80%,rgba(79,209,197,.06) 0%,transparent 50%);pointer-events:none;z-index:0}
+
+/* ===== TOPBAR ===== */
+.topbar{position:fixed;top:0;left:0;right:0;height:64px;background:rgba(10,14,26,.96);backdrop-filter:var(--glass);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;z-index:1000;gap:16px}
+.topbar-logo{display:flex;align-items:center;gap:12px;font-weight:700;font-size:var(--fs-lg);color:var(--accent-blue);white-space:nowrap}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--accent-blue),var(--accent-cyan));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.topbar-stats{display:flex;gap:16px;align-items:center}
+.ts-item{display:flex;align-items:center;gap:6px;font-size:var(--fs-sm)}
+.ts-val{font-weight:700}
+.topbar-right{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.mode-badge{padding:5px 14px;border-radius:20px;font-size:var(--fs-sm);font-weight:600;cursor:pointer;transition:all .2s}
+.mode-safe{background:rgba(104,211,145,.15);border:1px solid var(--accent-green);color:var(--accent-green)}
+.mode-unsafe{background:rgba(252,129,129,.15);border:1px solid var(--accent-red);color:var(--accent-red);animation:pulse-red 1s infinite}
+@keyframes pulse-red{0%,100%{opacity:1}50%{opacity:.6}}
+
+/* ===== SIDEBAR ===== */
+.sidebar{position:fixed;top:64px;right:0;width:232px;height:calc(100vh - 64px);background:rgba(10,14,26,.96);backdrop-filter:var(--glass);border-left:1px solid var(--border);overflow-y:auto;z-index:900;padding:18px 14px}
+.sidebar-section{margin-bottom:22px}
+.sidebar-title{font-size:0.72rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.12em;margin-bottom:10px;padding:0 6px}
+.sidebar-item{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:11px;cursor:pointer;font-size:var(--fs-base);color:var(--text-secondary);border:1px solid transparent;transition:all .2s;margin-bottom:3px}
+.sidebar-item:hover{background:var(--bg-card-hover);color:var(--text-primary);border-color:var(--border)}
+.sidebar-item.active{background:rgba(99,179,237,.12);color:var(--accent-blue);border-color:rgba(99,179,237,.3)}
+.si-icon{font-size:1.05rem;min-width:20px}
+
+/* ===== MAIN CONTENT ===== */
+.main-content{margin-right:232px;margin-top:64px;padding:22px 24px;position:relative;z-index:1;min-height:calc(100vh - 64px)}
+.panel{display:none}.panel.active{display:block}
+
+/* ===== CARDS ===== */
+.card-glass{background:var(--bg-card);backdrop-filter:var(--glass);border:1px solid var(--border);border-radius:var(--radius);padding:22px;transition:all .3s}
+.card-glass:hover{border-color:var(--border-glow)}
+.card-title{font-size:var(--fs-sm);color:var(--text-muted);font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.card-value{font-size:var(--fs-3xl);font-weight:700;line-height:1}
+.card-sub{font-size:var(--fs-xs);color:var(--text-muted);margin-top:5px}
+
+/* ===== RINGS ===== */
+.progress-ring{position:relative;width:88px;height:88px}
+.progress-ring svg{transform:rotate(-90deg)}
+.progress-ring .ring-bg{fill:none;stroke:rgba(255,255,255,.05);stroke-width:6}
+.progress-ring .ring-fill{fill:none;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .5s ease}
+.ring-value{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:var(--fs-sm);font-weight:700}
+.ring-container{display:flex;flex-direction:column;align-items:center;gap:10px}
+
+/* ===== PROCESS TABLE — KEPT COMPACT INTENTIONALLY ===== */
+.data-table{width:100%;border-collapse:collapse;font-size:.94rem}
+.data-table th{color:var(--text-muted);font-weight:600;padding:9px 10px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap;font-size:.76rem}
+.data-table td{padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.03);color:var(--text-secondary);vertical-align:middle}
+.data-table tr:hover td{background:rgba(255,255,255,.03);color:var(--text-primary)}
+.data-table .mono{font-family:'Courier New',monospace;font-size:.76rem}
+.net-col{font-family:'Courier New',monospace;font-size:1.02rem;font-weight:600;min-width:70px}
+
+/* ===== BADGES ===== */
+.badge-status{padding:3px 9px;border-radius:6px;font-size:.84rem;font-weight:600}
+.s-established{background:rgba(104,211,145,.15);color:var(--accent-green)}
+.s-listen{background:rgba(99,179,237,.15);color:var(--accent-blue)}
+.s-time_wait{background:rgba(246,224,94,.15);color:var(--accent-yellow)}
+.s-close_wait,.s-close{background:rgba(252,129,129,.15);color:var(--accent-red)}
+.s-none{background:rgba(160,174,192,.1);color:var(--text-muted)}
+.sev-critical{background:rgba(252,129,129,.2);color:var(--accent-red);border:1px solid rgba(252,129,129,.4)}
+.sev-high{background:rgba(246,173,85,.2);color:var(--accent-orange);border:1px solid rgba(246,173,85,.4)}
+.sev-medium{background:rgba(246,224,94,.2);color:var(--accent-yellow);border:1px solid rgba(246,224,94,.4)}
+.sev-low{background:rgba(104,211,145,.15);color:var(--accent-green);border:1px solid rgba(104,211,145,.3)}
+
+/* ===== LOG CONSOLE ===== */
+.log-console{background:rgba(0,0,0,.5);border:1px solid var(--border);border-radius:12px;font-family:'Courier New',monospace;font-size:.92rem;height:360px;overflow-y:auto;padding:14px;direction:ltr}
+.log-line{padding:3px 0;border-bottom:1px solid rgba(255,255,255,.03);display:flex;gap:10px;flex-wrap:nowrap}
+.log-time{color:var(--text-muted);min-width:75px;flex-shrink:0}
+.log-level-INFO{color:var(--accent-cyan);min-width:65px;flex-shrink:0}
+.log-level-WARNING{color:var(--accent-yellow);min-width:65px;flex-shrink:0}
+.log-level-ERROR{color:var(--accent-red);min-width:65px;flex-shrink:0}
+.log-category{color:var(--accent-purple);min-width:85px;flex-shrink:0}
+.log-thread{color:var(--text-muted);min-width:130px;flex-shrink:0}
+.log-msg{color:var(--text-secondary);flex:1;word-break:break-word}
+
+/* ===== SIMULATION ===== */
+.sim-card{background:rgba(246,173,85,.05);border:1px solid rgba(246,173,85,.2);border-radius:var(--radius);padding:22px}
+.sim-warning{background:rgba(252,129,129,.1);border:1px solid rgba(252,129,129,.3);border-radius:11px;padding:14px 18px;font-size:var(--fs-sm);color:var(--accent-red);margin-bottom:18px;display:flex;align-items:flex-start;gap:10px;line-height:1.6}
+.intensity-btn{padding:7px 18px;border-radius:9px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-secondary);cursor:pointer;transition:all .2s;font-family:var(--font-main);font-size:var(--fs-sm)}
+.intensity-btn.active{border-color:var(--accent-orange);color:var(--accent-orange);background:rgba(246,173,85,.1)}
+.module-toggle{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.module-toggle>span{font-size:var(--fs-sm)}
+
+/* ===== TOGGLE SWITCH ===== */
+.toggle-switch{position:relative;width:46px;height:24px;flex-shrink:0}
+.toggle-switch input{display:none}
+.toggle-slider{position:absolute;inset:0;background:rgba(255,255,255,.1);border-radius:24px;cursor:pointer;transition:.3s}
+.toggle-slider::before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:white;border-radius:50%;transition:.3s}
+input:checked+.toggle-slider{background:var(--accent-green)}
+input:checked+.toggle-slider::before{transform:translateX(22px)}
+
+/* ===== CHARTS ===== */
+.chart-container{position:relative;height:170px}
+.chart-container-lg{position:relative;height:230px}
+
+/* ===== RACE STATS ===== */
+.race-stat{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:var(--fs-sm)}
+.race-val{font-family:monospace;font-size:1.2rem;font-weight:700}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.22)}
+
+/* ===== ANIMATIONS ===== */
+.fade-in{animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.glow-green{box-shadow:0 0 14px rgba(104,211,145,.3)}
+.glow-red{box-shadow:0 0 14px rgba(252,129,129,.3)}
+
+/* ===== SECTION TITLE ===== */
+.section-title{font-size:var(--fs-xl);font-weight:700;color:var(--text-primary);display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.title-icon{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+
+/* ===== HW SPEC ROWS ===== */
+.hw-spec-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:var(--fs-sm);gap:12px}
+.hw-spec-row:last-child{border-bottom:none}
+.hw-label{color:var(--text-muted);flex-shrink:0}
+.hw-value{color:var(--text-primary);font-family:'Courier New',monospace;font-size:0.85rem;text-align:left;direction:ltr;word-break:break-all}
+
+/* ===== SPEED BOXES ===== */
+.net-speed-display{display:flex;gap:16px;margin:10px 0}
+.speed-box{flex:1;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:13px;padding:16px 12px;text-align:center;min-width:0}
+.speed-arrow{font-size:1.5rem;margin-bottom:5px}
+.speed-val{font-size:var(--fs-2xl);font-weight:700;line-height:1}
+.speed-unit{font-size:var(--fs-xs);color:var(--text-muted);margin-top:3px}
+.speed-label{font-size:var(--fs-xs);color:var(--text-muted);margin-top:5px}
+
+/* ===== KILL BUTTON (process table — keep compact) ===== */
+.kill-btn{background:rgba(252,129,129,.1);border:1px solid rgba(252,129,129,.3);border-radius:6px;padding:3px 9px;color:var(--accent-red);cursor:pointer;font-size:.84rem;font-family:var(--font-main);transition:all .2s;white-space:nowrap}
+.kill-btn:hover{background:rgba(252,129,129,.25)}
+
+/* ===== MAC ROW ===== */
+.mac-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:var(--fs-sm);gap:8px}
+
+/* ===== CODE BLOCK ===== */
+.code-block{background:rgba(0,0,0,.5);border:1px solid var(--border);border-radius:11px;padding:18px;font-family:'Courier New',monospace;font-size:0.82rem;color:var(--accent-cyan);direction:ltr;overflow-x:auto;white-space:pre;margin:14px 0;line-height:1.5}
+
+/* ===== DOCS ===== */
+.doc-section{margin-bottom:30px}
+.doc-section h3{font-size:var(--fs-md);font-weight:700;color:var(--accent-blue);margin-bottom:12px;display:flex;align-items:center;gap:9px}
+.doc-section p{font-size:var(--fs-sm);color:var(--text-secondary);line-height:1.85}
+
+/* ===== ACTION BUTTONS ===== */
+.action-btn{padding:8px 18px;border-radius:10px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-secondary);cursor:pointer;font-family:var(--font-main);font-size:var(--fs-sm);transition:all .2s;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.action-btn:hover{background:var(--bg-card-hover);color:var(--text-primary)}
+.action-btn.danger{border-color:rgba(252,129,129,.4);color:var(--accent-red)}
+.action-btn.danger:hover{background:rgba(252,129,129,.1)}
+.action-btn.success{border-color:rgba(104,211,145,.4);color:var(--accent-green)}
+.action-btn.success:hover{background:rgba(104,211,145,.1)}
+
+/* ===== ALERT ITEMS ===== */
+.alert-item{padding:11px 14px;margin-bottom:7px;background:rgba(255,255,255,.03);border-radius:9px;border-right:3px solid}
+
+/* ===== DISK BARS ===== */
+.disk-bar-wrap{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.disk-bar-bg{flex:1;height:7px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden}
+.disk-bar-fill{height:100%;border-radius:4px;transition:width .5s}
+
+/* ===== NOTIFICATIONS ===== */
+.notif-section-hdr{font-size:var(--fs-md);font-weight:700;color:var(--text-primary);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1200px){
+  .sidebar{width:200px}
+  .main-content{margin-right:200px}
+}
+@media(max-width:992px){
+  .sidebar{width:180px}
+  .main-content{margin-right:180px;padding:16px}
+}
+@media(max-width:768px){
+  .sidebar{display:none}
+  .main-content{margin-right:0;margin-top:64px;padding:14px}
+  .topbar-stats{display:none!important}
+  .card-glass{padding:16px}
+}
+@media(max-width:480px){
+  .topbar{padding:0 12px}
+  .main-content{padding:10px}
+}
+
+/* ===== UNIFORM PANEL GRID ===== */
+.pg-grid{display:grid;gap:20px;width:100%}
+.pg-2{grid-template-columns:repeat(2,1fr)}
+.pg-3{grid-template-columns:repeat(3,1fr)}
+.pg-4{grid-template-columns:repeat(4,1fr)}
+.mb-4{margin-bottom:20px}
+.mt-3{margin-top:14px}
+/* Card min-height so siblings stay even */
+.pg-grid > .card-glass{min-height:120px}
+/* Report links */
+.report-link{display:block;padding:13px 18px;border:1px solid;border-radius:11px;text-decoration:none;text-align:center;font-size:.97rem;font-family:var(--font-main);transition:opacity .2s}
+.report-link:hover{opacity:.8}
+/* Info table (replaces data-table in info panels) */
+.info-table{width:100%;border-collapse:collapse;font-size:.93rem}
+.info-table td{padding:9px 6px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle}
+.info-table tr:last-child td{border-bottom:none}
+.info-table .lbl{color:var(--text-muted);white-space:nowrap;width:42%;padding-left:0}
+.info-table .mono{font-family:'Courier New',monospace;font-size:.87rem;word-break:break-all}
+/* CPU cores grid */
+.cores-grid{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+/* Empty state */
+.empty-state{text-align:center;color:var(--text-muted);padding:22px;font-size:.95rem}
+/* Responsive grid breakpoints */
+@media(max-width:1200px){
+  .pg-4{grid-template-columns:repeat(2,1fr)}
+  .pg-3{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:768px){
+  .pg-4,.pg-3,.pg-2{grid-template-columns:1fr}
+}
+
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <div class="logo-icon">⚡</div>
+    <div>
+      <div style="font-size:.97rem">مراقب السيرفر</div>
+      <div style="font-size:1.02rem;color:var(--text-muted);font-weight:400">LIVE SERVER MONITOR v2.0</div>
+    </div>
+  </div>
+  <div class="topbar-stats">
+    <div class="ts-item"><span style="color:var(--accent-red)">CPU</span><span class="ts-val" id="tb-cpu" style="color:var(--accent-blue)">0%</span></div>
+    <div class="ts-item"><span style="color:var(--accent-purple)">RAM</span><span class="ts-val" id="tb-ram" style="color:var(--accent-purple)">0%</span></div>
+    <div class="ts-item"><span style="color:var(--accent-cyan)">↓</span><span class="ts-val" id="tb-netin" style="color:var(--accent-cyan)">0 KB/s</span></div>
+    <div class="ts-item"><span style="color:var(--accent-green)">↑</span><span class="ts-val" id="tb-netout" style="color:var(--accent-green)">0 KB/s</span></div>
+    <div class="ts-item"><span style="color:var(--text-muted)">🔗</span><span class="ts-val" id="tb-conns" style="color:var(--accent-yellow)">0</span></div>
+  </div>
+  <div class="topbar-right">
+    <div id="mode-badge" class="mode-badge mode-safe" onclick="toggleSyncMode()" title="اضغط للتبديل">🔒 Safe Mode</div>
+    <div id="sim-indicator" style="display:none;padding:4px 10px;background:rgba(246,173,85,.15);border:1px solid var(--accent-orange);border-radius:20px;font-size:.84rem;color:var(--accent-orange)">🧪 محاكاة نشطة</div>
+    <div id="connection-dot" style="width:8px;height:8px;border-radius:50%;background:var(--accent-red);transition:background .3s" title="WebSocket"></div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-title">لوحات المراقبة</div>
+    <div class="sidebar-item active" onclick="showPanel('dashboard')" data-panel="dashboard"><span class="si-icon">🏠</span>الرئيسية</div>
+    <div class="sidebar-item" onclick="showPanel('system')" data-panel="system"><span class="si-icon">🖥️</span>النظام</div>
+    <div class="sidebar-item" onclick="showPanel('hardware')" data-panel="hardware"><span class="si-icon">🔧</span>الهاردوير</div>
+    <div class="sidebar-item" onclick="showPanel('network')" data-panel="network"><span class="si-icon">🌐</span>الشبكة</div>
+    <div class="sidebar-item" onclick="showPanel('processes')" data-panel="processes"><span class="si-icon">⚙️</span>العمليات</div>
+    <div class="sidebar-item" onclick="showPanel('security')" data-panel="security"><span class="si-icon">🛡️</span>الأمان</div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-title">أدوات</div>
+    <div class="sidebar-item" onclick="showPanel('simulation')" data-panel="simulation"><span class="si-icon">🧪</span>مختبر المحاكاة</div>
+    <div class="sidebar-item" onclick="showPanel('threads')" data-panel="threads"><span class="si-icon">🔄</span>الـ Threads</div>
+    <div class="sidebar-item" onclick="showPanel('logs')" data-panel="logs"><span class="si-icon">📋</span>سجل الأحداث</div>
+    <div class="sidebar-item" onclick="showPanel('reports')" data-panel="reports"><span class="si-icon">📊</span>التقارير</div>
+    <div class="sidebar-item" onclick="showPanel('notifications')" data-panel="notifications"><span class="si-icon">🔔</span>التنبيهات</div>
+    <div class="sidebar-item" onclick="showPanel('docs')" data-panel="docs"><span class="si-icon">📚</span>التوثيق</div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-title">Mini-SIEM</div>
+    <div class="sidebar-item" onclick="showPanel('process-history')" data-panel="process-history"><span class="si-icon">📋</span>Process History</div>
+    <div class="sidebar-item" onclick="showPanel('file-activity')" data-panel="file-activity"><span class="si-icon">📁</span>File Activity</div>
+    <div class="sidebar-item" onclick="showPanel('thread-inspector')" data-panel="thread-inspector"><span class="si-icon">🔍</span>Thread Inspector</div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-title">حالة Threads</div>
+    <div id="thread-list-mini" style="font-size:.99rem;color:var(--text-muted)">جاري...</div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+
+<!-- ========== DASHBOARD ========== -->
+<div class="panel active fade-in" id="panel-dashboard">
+  <div class="section-title"><div class="title-icon" style="background:rgba(99,179,237,.15)">🏠</div>لوحة التحكم الرئيسية</div>
+
+  <!-- KPI Row: 4 equal cards -->
+  <div class="pg-grid pg-4 mb-4">
+    <div class="card-glass text-center">
+      <div class="card-title justify-content-center"><i class="bi bi-cpu"></i>المعالج</div>
+      <div class="ring-container">
+        <div class="progress-ring"><svg viewBox="0 0 92 92"><circle class="ring-bg" cx="46" cy="46" r="39"/><circle id="ring-cpu" class="ring-fill" cx="46" cy="46" r="39" stroke="var(--accent-blue)" stroke-dasharray="245.0" stroke-dashoffset="245.0"/></svg><div class="ring-value" id="cpu-val" style="color:var(--accent-blue)">0%</div></div>
+        <div class="card-sub" id="cpu-cores">— أنوية</div>
+      </div>
+    </div>
+    <div class="card-glass text-center">
+      <div class="card-title justify-content-center"><i class="bi bi-memory"></i>الذاكرة</div>
+      <div class="ring-container">
+        <div class="progress-ring"><svg viewBox="0 0 92 92"><circle class="ring-bg" cx="46" cy="46" r="39"/><circle id="ring-ram" class="ring-fill" cx="46" cy="46" r="39" stroke="var(--accent-purple)" stroke-dasharray="245.0" stroke-dashoffset="245.0"/></svg><div class="ring-value" id="ram-val" style="color:var(--accent-purple)">0%</div></div>
+        <div class="card-sub" id="ram-info">— / — GB</div>
+      </div>
+    </div>
+    <div class="card-glass text-center">
+      <div class="card-title justify-content-center"><i class="bi bi-hdd"></i>التخزين</div>
+      <div class="ring-container">
+        <div class="progress-ring"><svg viewBox="0 0 92 92"><circle class="ring-bg" cx="46" cy="46" r="39"/><circle id="ring-disk" class="ring-fill" cx="46" cy="46" r="39" stroke="var(--accent-cyan)" stroke-dasharray="245.0" stroke-dashoffset="245.0"/></svg><div class="ring-value" id="disk-val" style="color:var(--accent-cyan)">0%</div></div>
+        <div class="card-sub" id="disk-info">— / — GB</div>
+      </div>
+    </div>
+    <div class="card-glass">
+      <div class="card-title"><i class="bi bi-wifi"></i>الشبكة — مباشر</div>
+      <div class="net-speed-display">
+        <div class="speed-box"><div class="speed-arrow" style="color:var(--accent-cyan)">↓</div><div class="speed-val" id="dash-net-in-val" style="color:var(--accent-cyan)">0</div><div class="speed-unit" id="dash-net-in-unit">KB/s</div><div class="speed-label">استقبال</div></div>
+        <div class="speed-box"><div class="speed-arrow" style="color:var(--accent-green)">↑</div><div class="speed-val" id="dash-net-out-val" style="color:var(--accent-green)">0</div><div class="speed-unit" id="dash-net-out-unit">KB/s</div><div class="speed-label">إرسال</div></div>
+      </div>
+      <div style="font-size:.88rem;color:var(--text-secondary);text-align:center;margin-top:8px"><span id="conn-count" style="font-weight:700;color:var(--accent-yellow)">0</span> اتصال نشط</div>
+    </div>
+  </div>
+
+  <!-- Charts Row: 2 equal -->
+  <div class="pg-grid pg-2 mb-4">
+    <div class="card-glass">
+      <div class="card-title"><i class="bi bi-graph-up"></i>CPU & RAM — مباشر</div>
+      <div class="chart-container-lg"><canvas id="chart-cpu-ram"></canvas></div>
+    </div>
+    <div class="card-glass">
+      <div class="card-title"><i class="bi bi-activity"></i>حركة الشبكة — مباشر (KB/s)</div>
+      <div class="chart-container-lg"><canvas id="chart-network"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Info Row: 2 equal -->
+  <div class="pg-grid pg-2 mb-4">
+    <div class="card-glass">
+      <div class="card-title" style="justify-content:space-between"><span><i class="bi bi-bell"></i>آخر التنبيهات</span><span id="alert-badge" class="badge-status sev-low">0</span></div>
+      <div id="alerts-mini" style="max-height:220px;overflow-y:auto;margin-top:8px"><div class="empty-state">✅ لا توجد تنبيهات</div></div>
+    </div>
+    <div class="card-glass">
+      <div class="card-title"><i class="bi bi-info-circle"></i>معلومات النظام</div>
+      <table class="info-table">
+        <tr><td class="lbl">المضيف</td><td id="sys-host" class="mono">—</td></tr>
+        <tr><td class="lbl">النظام</td><td id="sys-platform" class="mono">—</td></tr>
+        <tr><td class="lbl">وقت التشغيل</td><td id="sys-uptime">—</td></tr>
+        <tr><td class="lbl">متوسط الحمل</td><td id="sys-load" class="mono">—</td></tr>
+        <tr><td class="lbl">درجة الحرارة</td><td id="sys-temp">غير متاح</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- Mini-SIEM Widgets Row 1: Recent Events -->
+  <div class="pg-grid pg-2 mb-4">
+    <div class="card-glass">
+      <div class="card-title"><i class="bi bi-clock-history"></i>Recent Process Events</div>
+      <div id="w-recent-processes" style="max-height:220px;overflow-y:auto;margin-top:8px"><div class="empty-state">جاري التحميل...</div></div>
+    </div>
+    <div class="card-glass">
+      <div class="card-title"><i class="bi bi-file-earmark-text"></i>Recent File Events</div>
+      <div id="w-recent-files" style="max-height:220px;overflow-y:auto;margin-top:8px"><div class="empty-state">جاري التحميل...</div></div>
+    </div>
+  </div>
+
+  <!-- Mini-SIEM Widgets Row 2: Top Network + Most Active Files -->
+  <div class="pg-grid pg-2 mb-4">
+    <div class="card-glass">
+      <div class="card-title"><i class="bi bi-bar-chart-line"></i>Top Network Processes</div>
+      <div id="w-top-network" style="max-height:220px;overflow-y:auto;margin-top:8px"><div class="empty-state">جاري التحميل...</div></div>
+    </div>
+    <div class="card-glass">
+      <div class="card-title"><i class="bi bi-files"></i>Most Active Files</div>
+      <div id="w-active-files" style="max-height:220px;overflow-y:auto;margin-top:8px"><div class="empty-state">جاري التحميل...</div></div>
+    </div>
+  </div>
+
+  <!-- Mini-SIEM Widgets Row 3: Database Statistics -->
+  <div class="card-glass">
+    <div class="card-title"><i class="bi bi-database"></i>Database Statistics</div>
+    <div class="pg-grid pg-4 mt-3">
+      <div class="text-center"><div style="font-size:1.4rem;font-weight:700;color:var(--accent-blue)" id="w-db-processes">—</div><div style="font-size:.8rem;color:var(--text-muted)">Process Records</div></div>
+      <div class="text-center"><div style="font-size:1.4rem;font-weight:700;color:var(--accent-green)" id="w-db-files">—</div><div style="font-size:.8rem;color:var(--text-muted)">File Events</div></div>
+      <div class="text-center"><div style="font-size:1.4rem;font-weight:700;color:var(--accent-purple)" id="w-db-connections">—</div><div style="font-size:.8rem;color:var(--text-muted)">Connections</div></div>
+      <div class="text-center"><div style="font-size:1.4rem;font-weight:700;color:var(--accent-yellow)" id="w-db-size">—</div><div style="font-size:.8rem;color:var(--text-muted)">Database Size</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SYSTEM ========== -->
+<div class="panel fade-in" id="panel-system">
+  <div class="section-title"><div class="title-icon" style="background:rgba(99,179,237,.15)">🖥️</div>مراقبة النظام</div>
+  <div class="pg-grid pg-3 mb-4">
+    <div class="card-glass">
+      <div class="card-title"><i class="bi bi-cpu"></i>المعالج — أنوية</div>
+      <div id="cpu-cores-detail" class="cores-grid"></div>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.05)">
+        <div class="hw-spec-row"><span class="hw-label">التردد الحالي</span><span class="hw-value" id="cpu-freq-cur">—</span></div>
+        <div class="hw-spec-row"><span class="hw-label">متوسط الحمل (1/5/15م)</span><span class="hw-value" id="sys-load-detail">—</span></div>
+      </div>
+    </div>
+    <div class="card-glass">
+      <div class="card-title"><i class="bi bi-memory"></i>الذاكرة — تفاصيل</div>
+      <table class="info-table">
+        <tr><td class="lbl">مستخدم</td><td id="ram-used-detail" class="mono">—</td></tr>
+        <tr><td class="lbl">متاح</td><td id="ram-avail-detail" class="mono">—</td></tr>
+        <tr><td class="lbl">Buffers</td><td id="ram-buffers-detail" class="mono">—</td></tr>
+        <tr><td class="lbl">Cached</td><td id="ram-cached-detail" class="mono">—</td></tr>
+        <tr><td class="lbl">إجمالي</td><td id="ram-total-detail" class="mono">—</td></tr>
+        <tr><td class="lbl">Swap مستخدم</td><td id="swap-used-detail" class="mono" style="color:var(--accent-yellow)">—</td></tr>
+        <tr><td class="lbl">Swap إجمالي</td><td id="swap-total-detail" class="mono">—</td></tr>
+      </table>
+    </div>
+    <div class="card-glass">
+      <div class="card-title"><i class="bi bi-hdd"></i>القرص — I/O</div>
+      <table class="info-table">
+        <tr><td class="lbl">قراءة/ث</td><td id="disk-read" class="mono" style="color:var(--accent-cyan)">0 MB/s</td></tr>
+        <tr><td class="lbl">كتابة/ث</td><td id="disk-write" class="mono" style="color:var(--accent-orange)">0 MB/s</td></tr>
+        <tr><td class="lbl">مستخدم</td><td id="disk-used-sys" class="mono">—</td></tr>
+        <tr><td class="lbl">حر</td><td id="disk-free-sys" class="mono">—</td></tr>
+        <tr><td class="lbl">إجمالي</td><td id="disk-total-sys" class="mono">—</td></tr>
+      </table>
+      <div id="all-disks" style="margin-top:14px"></div>
+    </div>
+  </div>
+  <div class="card-glass">
+    <div class="card-title"><i class="bi bi-graph-up"></i>مخطط CPU التفصيلي</div>
+    <div class="chart-container-lg"><canvas id="chart-cpu-detail"></canvas></div>
+  </div>
+</div>
+
+<!-- ========== HARDWARE ========== -->
+<div class="panel fade-in" id="panel-hardware">
+  <div class="section-title"><div class="title-icon" style="background:rgba(183,148,244,.15)">🔧</div>معلومات الهاردوير الكاملة</div>
+  <div class="pg-grid pg-2 mb-4">
+    <div class="card-glass">
+      <div class="card-title" style="color:var(--accent-blue)"><i class="bi bi-cpu-fill"></i>المعالج (CPU)</div>
+      <div id="hw-cpu"></div>
+    </div>
+    <div class="card-glass">
+      <div class="card-title" style="color:var(--accent-purple)"><i class="bi bi-memory"></i>الذاكرة (RAM)</div>
+      <div id="hw-ram"></div>
+    </div>
+  </div>
+  <div class="pg-grid pg-2 mb-4">
+    <div class="card-glass">
+      <div class="card-title" style="color:var(--accent-cyan)"><i class="bi bi-pc-display"></i>نظام التشغيل</div>
+      <div id="hw-os"></div>
+    </div>
+    <div class="card-glass">
+      <div class="card-title" style="color:var(--accent-green)"><i class="bi bi-router-fill"></i>واجهات الشبكة</div>
+      <div id="hw-net" style="max-height:280px;overflow-y:auto"></div>
+    </div>
+  </div>
+  <div class="card-glass">
+    <div class="card-title" style="color:var(--accent-orange)"><i class="bi bi-hdd-fill"></i>الأقراص الصلبة</div>
+    <div id="hw-disks"></div>
+  </div>
+</div>
+
+<!-- ========== NETWORK ========== -->
+<div class="panel fade-in" id="panel-network">
+  <div class="section-title"><div class="title-icon" style="background:rgba(79,209,197,.15)">🌐</div>مراقبة الشبكة</div>
+
+  <!-- Speed + totals + mini chart -->
+  <div class="card-glass mb-4">
+    <div class="card-title"><i class="bi bi-speedometer2"></i>سرعة الشبكة — الوقت الفعلي</div>
+    <div class="pg-grid pg-3" style="align-items:center">
+      <div class="net-speed-display" style="margin:0">
+        <div class="speed-box"><div class="speed-arrow" style="color:var(--accent-cyan)">↓</div><div class="speed-val" id="net-in-val" style="color:var(--accent-cyan)">0</div><div class="speed-unit" id="net-in-unit">KB/s</div><div class="speed-label">استقبال</div></div>
+        <div class="speed-box"><div class="speed-arrow" style="color:var(--accent-green)">↑</div><div class="speed-val" id="net-out-val" style="color:var(--accent-green)">0</div><div class="speed-unit" id="net-out-unit">KB/s</div><div class="speed-label">إرسال</div></div>
+      </div>
+      <table class="info-table">
+        <tr><td class="lbl">إجمالي مُستقبَل</td><td id="net-total-in" class="mono" style="color:var(--accent-cyan)">—</td></tr>
+        <tr><td class="lbl">إجمالي مُرسَل</td><td id="net-total-out" class="mono" style="color:var(--accent-green)">—</td></tr>
+        <tr><td class="lbl">الاتصالات النشطة</td><td id="net-conn-count2" class="mono" style="color:var(--accent-yellow)">—</td></tr>
+      </table>
+      <div class="chart-container" style="height:110px"><canvas id="chart-net-mini"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Top stats: 3 equal -->
+  <div class="pg-grid pg-3 mb-4">
+    <div class="card-glass">
+      <div class="card-title"><i class="bi bi-diagram-3"></i>أكثر IPs نشاطاً</div>
+      <div id="top-ips" style="margin-top:8px"></div>
+    </div>
+    <div class="card-glass">
+      <div class="card-title"><i class="bi bi-ethernet"></i>أكثر المنافذ استخداماً</div>
+      <div id="top-ports" style="margin-top:8px"></div>
+    </div>
+    <div class="card-glass">
+      <div class="card-title"><i class="bi bi-bezier"></i>البروتوكولات</div>
+      <div id="top-protocols" style="margin-top:8px"></div>
+      <div class="chart-container" style="height:110px;margin-top:10px"><canvas id="chart-protocols"></canvas></div>
+    </div>
+  </div>
+
+  <!-- MAC Addresses -->
+  <div class="card-glass mb-4">
+    <div class="card-title" style="justify-content:space-between">
+      <span><i class="bi bi-router"></i>MAC Addresses — واجهات الشبكة</span>
+      <span style="font-size:.88rem;color:var(--text-muted)">محظورة: <span id="mac-blacklist-count" style="font-weight:700;color:var(--accent-red)">0</span></span>
+    </div>
+    <div class="pg-grid pg-2 mt-3">
+      <div id="mac-interfaces-table"></div>
+      <div style="background:rgba(252,129,129,.05);border:1px solid rgba(252,129,129,.2);border-radius:12px;padding:16px">
+        <div style="font-size:.94rem;font-weight:600;color:var(--accent-red);margin-bottom:12px">🚫 حظر MAC Address</div>
+        <div style="display:flex;gap:8px;margin-bottom:12px">
+          <input type="text" id="mac-block-input" placeholder="XX:XX:XX:XX:XX:XX" style="flex:1;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text-primary);font-family:monospace;font-size:.9rem">
+          <button onclick="blockMAC()" class="action-btn danger" style="padding:6px 14px">حظر</button>
+        </div>
+        <div id="mac-blacklist-list" style="max-height:160px;overflow-y:auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Connections Table -->
+  <div class="card-glass">
+    <div class="card-title" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <span><i class="bi bi-list-ul"></i>الاتصالات النشطة</span>
+      <input type="text" id="conn-search" placeholder="بحث IP أو عملية..." style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text-primary);font-family:var(--font-main);font-size:.9rem;width:210px">
+    </div>
+    <div style="overflow-x:auto;margin-top:12px">
+      <table class="data-table">
+        <thead><tr><th>البروتوكول</th><th>IP المحلي</th><th>المنفذ المحلي</th><th>IP البعيد</th><th>المنفذ البعيد</th><th>الحالة</th><th>العملية</th></tr></thead>
+        <tbody id="connections-table"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PROCESSES ========== -->
+<div class="panel fade-in" id="panel-processes">
+  <div class="section-title"><div class="title-icon" style="background:rgba(183,148,244,.15)">⚙️</div>مراقبة العمليات</div>
+  <div class="card-glass">
+    <div class="card-title" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <span><i class="bi bi-gear-wide"></i>العمليات الجارية</span>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <input type="text" id="proc-search" placeholder="بحث عن عملية..." onkeyup="filterProcesses(this.value)" style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:6px 10px;color:var(--text-primary);font-family:var(--font-main);font-size:.82rem;width:180px">
+        <select id="proc-sort" onchange="renderProcesses()" style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:6px 10px;color:var(--text-primary);font-family:var(--font-main);font-size:.82rem">
+          <option value="cpu">فرز: CPU ↓</option>
+          <option value="ram">فرز: RAM ↓</option>
+          <option value="net_recv">فرز: تحميل ↓</option>
+          <option value="net_sent">فرز: رفع ↓</option>
+          <option value="net_total">فرز: شبكة ↓</option>
+        </select>
+        <div style="font-size:.78rem;color:var(--text-muted)">إجمالي: <span id="proc-count">0</span></div>
+      </div>
+    </div>
+    <div id="kill-confirm" style="display:none;background:rgba(252,129,129,.1);border:1px solid rgba(252,129,129,.3);border-radius:13px;padding:18px;margin:12px 0">
+      <div style="font-size:1.0rem;font-weight:700;color:var(--accent-red);margin-bottom:10px">⚠️ تأكيد إنهاء العملية</div>
+      <div id="kill-confirm-msg" style="font-size:.93rem;color:var(--text-secondary);margin-bottom:14px"></div>
+      <div style="display:flex;gap:8px">
+        <button onclick="confirmKill(false)" class="action-btn danger">🔴 إنهاء (SIGTERM)</button>
+        <button onclick="confirmKill(true)" style="padding:7px 16px;border-radius:9px;border:1px solid rgba(252,129,129,.8);background:rgba(252,129,129,.2);color:var(--accent-red);cursor:pointer;font-family:var(--font-main);font-size:.82rem">💀 قسري (SIGKILL)</button>
+        <button onclick="cancelKill()" class="action-btn">إلغاء</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto;margin-top:10px">
+      <table class="data-table">
+        <thead><tr><th>PID</th><th>الاسم</th><th>CPU %</th><th>RAM %</th><th style="color:var(--accent-cyan)">↓ KB/s</th><th style="color:var(--accent-green)">↑ KB/s</th><th>اتصالات</th><th>الحالة</th><th>المستخدم</th><th>وقت التشغيل</th><th>إجراء</th></tr></thead>
+        <tbody id="processes-table"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SECURITY ========== -->
+<div class="panel fade-in" id="panel-security">
+  <div class="section-title"><div class="title-icon" style="background:rgba(252,129,129,.15)">🛡️</div>لوحة الأمان المتقدمة</div>
+
+  <!-- 4 equal stat cards -->
+  <div class="pg-grid pg-4 mb-4">
+    <div class="card-glass text-center">
+      <div style="font-size:2.4rem;font-weight:700;color:var(--accent-red)" id="sec-total-alerts">0</div>
+      <div style="font-size:.88rem;color:var(--text-muted);margin-top:4px">إجمالي التنبيهات</div>
+    </div>
+    <div class="card-glass text-center">
+      <div style="font-size:2.4rem;font-weight:700;color:var(--accent-orange)" id="sec-blacklist-count">0</div>
+      <div style="font-size:.88rem;color:var(--text-muted);margin-top:4px">IPs محظورة</div>
+    </div>
+    <div class="card-glass text-center">
+      <div style="font-size:2.4rem;font-weight:700;color:var(--accent-yellow)" id="sec-suspicious-count">0</div>
+      <div style="font-size:.88rem;color:var(--text-muted);margin-top:4px">IPs مشبوهة</div>
+    </div>
+    <div class="card-glass text-center">
+      <div style="font-size:2.4rem;font-weight:700;color:var(--accent-green)" id="sec-whitelist-count">0</div>
+      <div style="font-size:.88rem;color:var(--text-muted);margin-top:4px">IPs مسموحة</div>
+    </div>
+  </div>
+
+  <!-- Alerts + Lists: 2 equal cols -->
+  <div class="pg-grid pg-2 mb-4">
+    <div class="card-glass">
+      <div class="card-title" style="justify-content:space-between">
+        <span><i class="bi bi-exclamation-triangle"></i>التنبيهات الأمنية</span>
+        <button onclick="clearAllAlerts()" class="action-btn danger" style="padding:4px 12px;font-size:.82rem">مسح الكل</button>
+      </div>
+      <div id="security-alerts" style="max-height:360px;overflow-y:auto;margin-top:8px"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card-glass" style="flex:1">
+        <div class="card-title" style="color:var(--accent-red)"><i class="bi bi-slash-circle"></i>قائمة الحظر (IPs)</div>
+        <div style="display:flex;gap:8px;margin-bottom:10px">
+          <input type="text" id="blacklist-input" placeholder="أدخل IP للحظر..." style="flex:1;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text-primary);font-family:var(--font-main);font-size:.92rem">
+          <input type="text" id="blacklist-reason" placeholder="السبب" style="width:90px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text-primary);font-family:var(--font-main);font-size:.88rem">
+          <button onclick="addToBlacklist()" class="action-btn danger" style="padding:6px 12px">حظر</button>
+        </div>
+        <div id="blacklist-items" style="max-height:100px;overflow-y:auto"></div>
+      </div>
+      <div class="card-glass" style="flex:1">
+        <div class="card-title" style="color:var(--accent-green)"><i class="bi bi-check-circle"></i>قائمة السماح (IPs)</div>
+        <div style="display:flex;gap:8px;margin-bottom:10px">
+          <input type="text" id="whitelist-input" placeholder="أدخل IP للسماح..." style="flex:1;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text-primary);font-family:var(--font-main);font-size:.92rem">
+          <button onclick="addToWhitelist()" class="action-btn success" style="padding:6px 12px">سماح</button>
+        </div>
+        <div id="whitelist-items" style="max-height:100px;overflow-y:auto"></div>
+      </div>
+      <div class="card-glass" style="flex:1">
+        <div class="card-title" style="color:var(--accent-yellow)"><i class="bi bi-eye"></i>IPs مشبوهة</div>
+        <div id="suspicious-items" style="max-height:100px;overflow-y:auto"><div class="empty-state">لا توجد IPs مشبوهة</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controls: 3 equal -->
+  <div class="pg-grid pg-3">
+    <div class="card-glass">
+      <div class="card-title"><i class="bi bi-shield-check"></i>إعدادات الكشف</div>
+      <div class="module-toggle"><span>كشف Port Scanning</span><label class="toggle-switch"><input type="checkbox" id="detect-portscan" checked onchange="updateSecuritySetting('detect_port_scan',this.checked)"><span class="toggle-slider"></span></label></div>
+      <div class="module-toggle"><span>كشف Brute Force</span><label class="toggle-switch"><input type="checkbox" id="detect-bruteforce" checked onchange="updateSecuritySetting('detect_brute_force',this.checked)"><span class="toggle-slider"></span></label></div>
+      <div class="module-toggle"><span>كشف Traffic Spikes</span><label class="toggle-switch"><input type="checkbox" id="detect-spikes" checked onchange="updateSecuritySetting('detect_traffic_spikes',this.checked)"><span class="toggle-slider"></span></label></div>
+      <div class="module-toggle"><span>تنبيهات فورية</span><label class="toggle-switch"><input type="checkbox" id="detect-realtime" checked onchange="updateSecuritySetting('detect_realtime',this.checked)"><span class="toggle-slider"></span></label></div>
+    </div>
+    <div class="card-glass">
+      <div class="card-title"><i class="bi bi-tools"></i>أدوات سريعة</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+        <button onclick="clearAllAlerts()" class="action-btn danger"><i class="bi bi-trash"></i>مسح جميع التنبيهات</button>
+        <button onclick="clearSuspicious()" class="action-btn" style="border-color:rgba(246,224,94,.4);color:var(--accent-yellow)"><i class="bi bi-eraser"></i>مسح IPs المشبوهة</button>
+        <button onclick="exportSecurityLog()" class="action-btn success"><i class="bi bi-download"></i>تصدير سجل الأمان</button>
+        <button onclick="loadBlacklist();loadWhitelist();loadSuspicious()" class="action-btn"><i class="bi bi-arrow-clockwise"></i>تحديث القوائم</button>
+      </div>
+    </div>
+    <div class="card-glass">
+      <div class="card-title"><i class="bi bi-bar-chart"></i>إحصائيات حسب النوع</div>
+      <div id="alert-type-stats" style="margin-top:8px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SIMULATION ========== -->
+<div class="panel fade-in" id="panel-simulation">
+  <div class="section-title"><div class="title-icon" style="background:rgba(246,173,85,.15)">🧪</div>مختبر المحاكاة التعليمي</div>
+  <div class="sim-warning"><span style="font-size:1.3rem;flex-shrink:0">⚠️</span><div><strong>تحذير:</strong> هذه المحاكاة تعليمية بحتة وتعمل داخل النظام المحلي فقط. لا تستهدف أي جهاز خارجي. <strong>Educational Simulation — Local Only</strong></div></div>
+  <div class="pg-grid pg-2">
+    <div class="sim-card">
+      <h6 style="color:var(--accent-orange);margin-bottom:18px;font-weight:700;font-size:1rem">⚙️ تحكم المحاكاة</h6>
+      <div style="margin-bottom:18px">
+        <label style="font-size:.93rem;color:var(--text-secondary);margin-bottom:10px;display:block">شدة المحاكاة:</label>
+        <div style="display:flex;gap:10px">
+          <button class="intensity-btn active" id="int-low" onclick="setIntensity('low')">منخفض</button>
+          <button class="intensity-btn" id="int-medium" onclick="setIntensity('medium')">متوسط</button>
+          <button class="intensity-btn" id="int-high" onclick="setIntensity('high')">عالي</button>
+        </div>
+      </div>
+      <div style="margin-bottom:22px">
+        <label style="font-size:.93rem;color:var(--text-secondary);margin-bottom:10px;display:block">الوحدات:</label>
+        <div class="module-toggle"><span>🔥 محاكاة CPU</span><label class="toggle-switch"><input type="checkbox" id="mod-cpu"><span class="toggle-slider"></span></label></div>
+        <div class="module-toggle"><span>💾 محاكاة RAM</span><label class="toggle-switch"><input type="checkbox" id="mod-ram"><span class="toggle-slider"></span></label></div>
+        <div class="module-toggle"><span>📡 تحميل الشبكة</span><label class="toggle-switch"><input type="checkbox" id="mod-network"><span class="toggle-slider"></span></label></div>
+        <div class="module-toggle"><span>🌊 محاكاة اتصالات</span><label class="toggle-switch"><input type="checkbox" id="mod-connections"><span class="toggle-slider"></span></label></div>
+        <div class="module-toggle"><span>📨 معدل طلبات</span><label class="toggle-switch"><input type="checkbox" id="mod-requests"><span class="toggle-slider"></span></label></div>
+      </div>
+      <div style="display:flex;gap:12px">
+        <button onclick="startSimulation()" style="flex:1;padding:12px;background:rgba(246,173,85,.15);border:1px solid var(--accent-orange);border-radius:11px;color:var(--accent-orange);cursor:pointer;font-family:var(--font-main);font-size:.95rem;font-weight:600">▶ بدء</button>
+        <button onclick="stopSimulation()" style="flex:1;padding:12px;background:rgba(252,129,129,.1);border:1px solid var(--accent-red);border-radius:11px;color:var(--accent-red);cursor:pointer;font-family:var(--font-main);font-size:.95rem;font-weight:600">■ إيقاف</button>
+      </div>
+    </div>
+    <div class="card-glass">
+      <div class="card-title"><i class="bi bi-graph-up"></i>تأثير المحاكاة — مباشر</div>
+      <div class="chart-container-lg"><canvas id="chart-sim"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== THREADS ========== -->
+<div class="panel fade-in" id="panel-threads">
+  <div class="section-title"><div class="title-icon" style="background:rgba(99,179,237,.15)">🔄</div>إدارة الـ Threads والمزامنة</div>
+  <div class="pg-grid pg-2 mb-4">
+    <div class="card-glass">
+      <div class="card-title"><i class="bi bi-shield-lock"></i>وضع المزامنة</div>
+      <div style="display:flex;align-items:center;gap:18px;margin:18px 0">
+        <div id="sync-mode-display" style="font-size:1.1rem;font-weight:700;color:var(--accent-green)">🔒 Safe Mode</div>
+        <button onclick="toggleSyncMode()" class="action-btn">تبديل الوضع</button>
+      </div>
+      <p style="font-size:.93rem;color:var(--text-muted);line-height:1.8">
+        <strong style="color:var(--accent-green)">Safe Mode:</strong> يستخدم threading.RLock() لحماية الموارد المشتركة.<br>
+        <strong style="color:var(--accent-red)">Unsafe Mode:</strong> بدون Locks — يُظهر Race Conditions وData Corruption.
+      </p>
+    </div>
+    <div class="card-glass">
+      <div class="card-title"><i class="bi bi-exclamation-octagon"></i>إحصائيات Race Conditions</div>
+      <div class="race-stat"><span>Race Conditions</span><span class="race-val" id="rc-race" style="color:var(--accent-red)">0</span></div>
+      <div class="race-stat"><span>Data Corruptions</span><span class="race-val" id="rc-corrupt" style="color:var(--accent-orange)">0</span></div>
+      <div class="race-stat"><span>Lost Updates</span><span class="race-val" id="rc-lost" style="color:var(--accent-yellow)">0</span></div>
+      <div style="margin-top:12px;font-size:.88rem;color:var(--text-muted)" id="rc-last-event">آخر حدث: لا يوجد</div>
+    </div>
+  </div>
+  <div class="pg-grid pg-3" id="thread-cards"></div>
+</div>
+
+<!-- ========== PROCESS HISTORY (Mini-SIEM) ========== -->
+<div class="panel fade-in" id="panel-process-history">
+  <div class="section-title"><div class="title-icon" style="background:rgba(99,179,237,.15)">📋</div>Process History</div>
+
+  <div class="pg-grid pg-4 mb-4">
+    <div class="card-glass text-center"><div style="font-size:1.8rem;font-weight:700;color:var(--accent-green)" id="ph-active">0</div><div style="font-size:.84rem;color:var(--text-muted);margin-top:4px">Active Processes</div></div>
+    <div class="card-glass text-center"><div style="font-size:1.8rem;font-weight:700;color:var(--accent-blue)" id="ph-today">0</div><div style="font-size:.84rem;color:var(--text-muted);margin-top:4px">Recorded Today</div></div>
+    <div class="card-glass text-center"><div style="font-size:1.8rem;font-weight:700;color:var(--text-primary)" id="ph-total">0</div><div style="font-size:.84rem;color:var(--text-muted);margin-top:4px">Total Records</div></div>
+    <div class="card-glass text-center"><div style="font-size:1.8rem;font-weight:700;color:var(--accent-purple)" id="ph-conns">0</div><div style="font-size:.84rem;color:var(--text-muted);margin-top:4px">Total Connections</div></div>
+  </div>
+  <div class="pg-grid pg-3 mb-4">
+    <div class="card-glass text-center"><div style="font-size:1.5rem;font-weight:700;color:var(--accent-cyan)" id="ph-upload">0 B</div><div style="font-size:.84rem;color:var(--text-muted);margin-top:4px">↑ Total Upload</div></div>
+    <div class="card-glass text-center"><div style="font-size:1.5rem;font-weight:700;color:var(--accent-green)" id="ph-download">0 B</div><div style="font-size:.84rem;color:var(--text-muted);margin-top:4px">↓ Total Download</div></div>
+    <div class="card-glass text-center"><div style="font-size:1.5rem;font-weight:700;color:var(--accent-yellow)" id="ph-ips">0</div><div style="font-size:.84rem;color:var(--text-muted);margin-top:4px">Unique Remote IPs</div></div>
+  </div>
+
+  <div class="card-glass mb-4">
+    <div class="card-title" style="flex-wrap:wrap;gap:10px">
+      <i class="bi bi-funnel"></i>
+      <input type="text" id="ph-f-name" placeholder="Process Name..." style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:7px 11px;color:var(--text-primary);font-family:var(--font-main);font-size:.86rem;width:150px">
+      <input type="number" id="ph-f-pid" placeholder="PID" style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:7px 11px;color:var(--text-primary);font-family:var(--font-main);font-size:.86rem;width:90px">
+      <select id="ph-f-status" style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:7px 11px;color:var(--text-primary);font-family:var(--font-main);font-size:.86rem">
+        <option value="all">All</option>
+        <option value="active">Active Only</option>
+        <option value="finished">Finished Only</option>
+      </select>
+      <input type="datetime-local" id="ph-f-start" style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:7px 11px;color:var(--text-primary);font-family:var(--font-main);font-size:.8rem">
+      <input type="datetime-local" id="ph-f-end" style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:7px 11px;color:var(--text-primary);font-family:var(--font-main);font-size:.8rem">
+      <button onclick="phApplyFilters()" class="action-btn success" style="padding:7px 14px">تطبيق</button>
+      <button onclick="phResetFilters()" class="action-btn" style="padding:7px 14px">إعادة ضبط</button>
+      <span style="margin-right:auto;display:flex;gap:6px">
+        <a href="/export/processes/all?format=csv" class="action-btn" style="padding:7px 12px;text-decoration:none">CSV</a>
+        <a href="/export/processes/all?format=xlsx" class="action-btn" style="padding:7px 12px;text-decoration:none">XLSX</a>
+        <a href="/export/processes/all?format=json" class="action-btn" style="padding:7px 12px;text-decoration:none">JSON</a>
+        <a href="/export/processes/all?format=pdf" class="action-btn" style="padding:7px 12px;text-decoration:none">PDF</a>
+      </span>
+    </div>
+  </div>
+
+  <div class="card-glass">
+    <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead><tr><th>Process</th><th>PID</th><th>Start</th><th>End</th><th>Duration</th><th>↑ Upload</th><th>↓ Download</th><th>Conns</th><th>IPs</th><th>Status</th></tr></thead>
+        <tbody id="ph-table"></tbody>
+      </table>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">
+      <div style="font-size:.84rem;color:var(--text-muted)" id="ph-page-info">—</div>
+      <div style="display:flex;gap:8px">
+        <button onclick="phPrevPage()" class="action-btn" style="padding:6px 12px">السابق</button>
+        <button onclick="phNextPage()" class="action-btn" style="padding:6px 12px">التالي</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Process Details Modal -->
+<div id="ph-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:5000;align-items:center;justify-content:center" onclick="if(event.target===this)phCloseModal()">
+  <div class="card-glass" style="max-width:680px;width:92%;max-height:80vh;overflow-y:auto;background:var(--bg-dark)">
+    <div class="card-title" style="justify-content:space-between">
+      <span><i class="bi bi-info-circle"></i>Process Details</span>
+      <button onclick="phCloseModal()" class="action-btn" style="padding:4px 10px">✕</button>
+    </div>
+    <div id="ph-modal-body" style="margin-top:14px"></div>
+  </div>
+</div>
+
+<!-- ========== FILE ACTIVITY (Mini-SIEM) ========== -->
+<div class="panel fade-in" id="panel-file-activity">
+  <div class="section-title"><div class="title-icon" style="background:rgba(104,211,145,.15)">📁</div>File Activity</div>
+
+  <div class="pg-grid pg-3 mb-4">
+    <div class="card-glass text-center"><div style="font-size:1.8rem;font-weight:700;color:var(--text-primary)" id="fa-total">0</div><div style="font-size:.84rem;color:var(--text-muted);margin-top:4px">Total Events</div></div>
+    <div class="card-glass text-center"><div style="font-size:1.8rem;font-weight:700;color:var(--accent-blue)" id="fa-reads">0</div><div style="font-size:.84rem;color:var(--text-muted);margin-top:4px">Reads</div></div>
+    <div class="card-glass text-center"><div style="font-size:1.8rem;font-weight:700;color:var(--accent-green)" id="fa-writes">0</div><div style="font-size:.84rem;color:var(--text-muted);margin-top:4px">Writes</div></div>
+  </div>
+  <div class="pg-grid pg-3 mb-4">
+    <div class="card-glass text-center"><div style="font-size:1.8rem;font-weight:700;color:var(--accent-cyan)" id="fa-creates">0</div><div style="font-size:.84rem;color:var(--text-muted);margin-top:4px">Creates</div></div>
+    <div class="card-glass text-center"><div style="font-size:1.8rem;font-weight:700;color:var(--accent-red)" id="fa-deletes">0</div><div style="font-size:.84rem;color:var(--text-muted);margin-top:4px">Deletes</div></div>
+    <div class="card-glass text-center"><div style="font-size:1.8rem;font-weight:700;color:var(--accent-yellow)" id="fa-renames">0</div><div style="font-size:.84rem;color:var(--text-muted);margin-top:4px">Renames</div></div>
+  </div>
+
+  <div class="card-glass mb-4">
+    <div class="card-title" style="flex-wrap:wrap;gap:10px">
+      <i class="bi bi-funnel"></i>
+      <select id="fa-f-op" style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:7px 11px;color:var(--text-primary);font-family:var(--font-main);font-size:.86rem">
+        <option value="">All Operations</option>
+        <option value="read">READ</option>
+        <option value="write">WRITE</option>
+        <option value="create">CREATE</option>
+        <option value="delete">DELETE</option>
+        <option value="rename">RENAME</option>
+      </select>
+      <input type="text" id="fa-f-process" placeholder="Process Name..." style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:7px 11px;color:var(--text-primary);font-family:var(--font-main);font-size:.86rem;width:140px">
+      <input type="number" id="fa-f-pid" placeholder="PID" style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:7px 11px;color:var(--text-primary);font-family:var(--font-main);font-size:.86rem;width:90px">
+      <input type="text" id="fa-f-file" placeholder="File Name..." style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:7px 11px;color:var(--text-primary);font-family:var(--font-main);font-size:.86rem;width:140px">
+      <button onclick="faApplyFilters()" class="action-btn success" style="padding:7px 14px">تطبيق</button>
+      <button onclick="faResetFilters()" class="action-btn" style="padding:7px 14px">إعادة ضبط</button>
+      <span style="margin-right:auto;display:flex;gap:6px">
+        <a href="/export/files/events?format=csv" class="action-btn" style="padding:7px 12px;text-decoration:none">CSV</a>
+        <a href="/export/files/events?format=xlsx" class="action-btn" style="padding:7px 12px;text-decoration:none">XLSX</a>
+        <a href="/export/files/events?format=json" class="action-btn" style="padding:7px 12px;text-decoration:none">JSON</a>
+        <a href="/export/files/events?format=pdf" class="action-btn" style="padding:7px 12px;text-decoration:none">PDF</a>
+      </span>
+    </div>
+  </div>
+
+  <div class="card-glass">
+    <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead><tr><th>Timestamp</th><th>Process</th><th>PID</th><th>Operation</th><th>File Path</th><th>User</th></tr></thead>
+        <tbody id="fa-table"></tbody>
+      </table>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">
+      <div style="font-size:.84rem;color:var(--text-muted)" id="fa-page-info">—</div>
+      <div style="display:flex;gap:8px">
+        <button onclick="faPrevPage()" class="action-btn" style="padding:6px 12px">السابق</button>
+        <button onclick="faNextPage()" class="action-btn" style="padding:6px 12px">التالي</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- File Event Details Modal -->
+<div id="fa-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:5000;align-items:center;justify-content:center" onclick="if(event.target===this)faCloseModal()">
+  <div class="card-glass" style="max-width:680px;width:92%;max-height:80vh;overflow-y:auto;background:var(--bg-dark)">
+    <div class="card-title" style="justify-content:space-between">
+      <span><i class="bi bi-file-earmark-text"></i>File Event Details</span>
+      <button onclick="faCloseModal()" class="action-btn" style="padding:4px 10px">✕</button>
+    </div>
+    <div id="fa-modal-body" style="margin-top:14px"></div>
+  </div>
+</div>
+
+<!-- ========== THREAD INSPECTOR (Mini-SIEM) ========== -->
+<div class="panel fade-in" id="panel-thread-inspector">
+  <div class="section-title"><div class="title-icon" style="background:rgba(183,148,244,.15)">🔍</div>Thread Inspector</div>
+  <div class="pg-grid pg-2" id="ti-cards"></div>
+</div>
+
+<!-- ========== LOGS ========== -->
+<div class="panel fade-in" id="panel-logs">
+  <div class="section-title"><div class="title-icon" style="background:rgba(104,211,145,.15)">📋</div>سجل الأحداث المباشر</div>
+  <div class="card-glass">
+    <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center">
+      <select id="log-category" onchange="filterLogs()" style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text-primary);font-family:var(--font-main);font-size:.92rem">
+        <option value="all">جميع الفئات</option>
+        <option value="system">النظام</option>
+        <option value="network">الشبكة</option>
+        <option value="security">الأمان</option>
+        <option value="simulation">المحاكاة</option>
+        <option value="thread">الـ Threads</option>
+      </select>
+      <select id="log-level" onchange="filterLogs()" style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text-primary);font-family:var(--font-main);font-size:.92rem">
+        <option value="all">جميع المستويات</option>
+        <option value="INFO">INFO</option>
+        <option value="WARNING">WARNING</option>
+        <option value="ERROR">ERROR</option>
+      </select>
+      <button onclick="clearLogsDisplay()" class="action-btn danger" style="padding:7px 14px">مسح</button>
+      <button onclick="downloadLogs()" class="action-btn success" style="padding:7px 14px">تحميل CSV</button>
+    </div>
+    <div class="log-console" id="log-console"></div>
+  </div>
+</div>
+
+<!-- ========== REPORTS ========== -->
+<div class="panel fade-in" id="panel-reports">
+  <div class="section-title"><div class="title-icon" style="background:rgba(246,224,94,.15)">📊</div>مركز التقارير</div>
+  <div class="pg-grid pg-3">
+    <div class="card-glass">
+      <div class="card-title"><i class="bi bi-filetype-csv"></i>تقارير CSV</div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px">
+        <a href="/reports/csv/system" class="report-link" style="background:rgba(104,211,145,.1);border-color:rgba(104,211,145,.3);color:var(--accent-green)">📥 تقرير النظام</a>
+        <a href="/reports/csv/processes" class="report-link" style="background:rgba(104,211,145,.1);border-color:rgba(104,211,145,.3);color:var(--accent-green)">📥 تقرير العمليات</a>
+        <a href="/reports/csv/security" class="report-link" style="background:rgba(104,211,145,.1);border-color:rgba(104,211,145,.3);color:var(--accent-green)">📥 تقرير الأمان</a>
+      </div>
+    </div>
+    <div class="card-glass">
+      <div class="card-title"><i class="bi bi-filetype-xlsx"></i>تقارير Excel</div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px">
+        <a href="/reports/excel/full" class="report-link" style="background:rgba(99,179,237,.1);border-color:rgba(99,179,237,.3);color:var(--accent-blue)">📊 تقرير شامل Excel</a>
+      </div>
+    </div>
+    <div class="card-glass">
+      <div class="card-title"><i class="bi bi-filetype-pdf"></i>تقارير PDF</div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px">
+        <a href="/reports/pdf/system" class="report-link" style="background:rgba(252,129,129,.1);border-color:rgba(252,129,129,.3);color:var(--accent-red)">📄 تقرير النظام PDF</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== NOTIFICATIONS ========== -->
+<div class="panel fade-in" id="panel-notifications">
+  <div class="section-title"><div class="title-icon" style="background:rgba(246,224,94,.15)">🔔</div>إعدادات التنبيهات الصوتية</div>
+  <div id="notif-status-bar" style="display:flex;align-items:center;gap:14px;padding:14px 20px;border-radius:13px;margin-bottom:22px;background:rgba(104,211,145,.08);border:1px solid rgba(104,211,145,.25)">
+    <div id="notif-status-dot" style="width:13px;height:13px;border-radius:50%;background:var(--accent-green);flex-shrink:0;box-shadow:0 0 8px var(--accent-green)"></div>
+    <span id="notif-status-text" style="font-size:.97rem;font-weight:600;color:var(--accent-green)">التنبيهات الصوتية مُفعَّلة</span>
+    <span style="color:var(--text-muted);font-size:.88rem;margin-right:auto" id="notif-next-text">التنبيه التالي خلال — ثانية</span>
+    <button onclick="testSound()" style="padding:6px 16px;background:rgba(99,179,237,.1);border:1px solid var(--accent-blue);border-radius:9px;color:var(--accent-blue);cursor:pointer;font-family:var(--font-main);font-size:.9rem">▶ اختبار الصوت</button>
+  </div>
+  <div class="pg-grid pg-2">
+    <div class="card-glass">
+      <div class="card-title" style="color:var(--accent-yellow)"><i class="bi bi-bell-fill"></i>إعدادات التنبيه الدوري</div>
+      <div class="module-toggle" style="margin-top:8px">
+        <div><div style="font-size:.97rem;font-weight:600">تفعيل التنبيهات الصوتية</div><div style="font-size:.86rem;color:var(--text-muted)">تشغيل صوت دوري بشكل تلقائي</div></div>
+        <label class="toggle-switch"><input type="checkbox" id="notif-enabled" onchange="saveNotifSettings()"><span class="toggle-slider"></span></label>
+      </div>
+      <div style="margin-top:18px">
+        <label style="font-size:.93rem;color:var(--text-secondary);margin-bottom:8px;display:block">الفاصل الزمني: <span id="notif-interval-display" style="color:var(--accent-yellow);font-weight:700">30 ث</span></label>
+        <input type="range" id="notif-interval" min="5" max="300" step="5" value="30" oninput="document.getElementById('notif-interval-display').textContent=this.value+' ث';saveNotifSettings()" style="width:100%;accent-color:var(--accent-yellow)">
+        <div style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--text-muted);margin-top:4px"><span>5ث</span><span>1 دقيقة</span><span>5 دقائق</span></div>
+      </div>
+      <div style="margin-top:18px">
+        <label style="font-size:.93rem;color:var(--text-secondary);margin-bottom:8px;display:block">مدة الصافرة: <span id="notif-duration-display" style="color:var(--accent-cyan);font-weight:700">1.0 ث</span></label>
+        <input type="range" id="notif-duration" min="0.1" max="5" step="0.1" value="1.0" oninput="document.getElementById('notif-duration-display').textContent=parseFloat(this.value).toFixed(1)+' ث';saveNotifSettings()" style="width:100%;accent-color:var(--accent-cyan)">
+      </div>
+      <div style="margin-top:18px">
+        <label style="font-size:.93rem;color:var(--text-secondary);margin-bottom:10px;display:block">نوع الصوت:</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="intensity-btn active" id="snd-beep" onclick="setSoundType('beep')">🔔 صافرة</button>
+          <button class="intensity-btn" id="snd-ping" onclick="setSoundType('ping')">🎵 نغمة</button>
+          <button class="intensity-btn" id="snd-pulse" onclick="setSoundType('pulse')">📳 نبضة</button>
+          <button class="intensity-btn" id="snd-alarm" onclick="setSoundType('alarm')">🚨 إنذار</button>
+        </div>
+      </div>
+      <div style="margin-top:18px">
+        <label style="font-size:.93rem;color:var(--text-secondary);margin-bottom:8px;display:block">مستوى الصوت: <span id="notif-vol-display" style="color:var(--accent-green);font-weight:700">70%</span></label>
+        <input type="range" id="notif-volume" min="0" max="100" step="5" value="70" oninput="document.getElementById('notif-vol-display').textContent=this.value+'%'" style="width:100%;accent-color:var(--accent-green)">
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card-glass" style="flex:1">
+        <div class="card-title" style="color:var(--accent-red)"><i class="bi bi-exclamation-triangle-fill"></i>تنبيه الوضع غير الآمن</div>
+        <div class="module-toggle" style="margin-top:8px">
+          <div><div style="font-size:.97rem;font-weight:600">تفعيل تنبيه Unsafe Mode</div><div style="font-size:.86rem;color:var(--text-muted)">صوت تحذيري عند تفعيل الوضع غير الآمن</div></div>
+          <label class="toggle-switch"><input type="checkbox" id="notif-unsafe-enabled" checked onchange="saveNotifSettings()"><span class="toggle-slider"></span></label>
+        </div>
+        <div style="margin-top:18px">
+          <label style="font-size:.93rem;color:var(--text-secondary);margin-bottom:8px;display:block">مدة التحذير: <span id="notif-unsafe-dur-display" style="color:var(--accent-red);font-weight:700">5.0 ث</span></label>
+          <input type="range" id="notif-unsafe-duration" min="0.5" max="30" step="0.5" value="5.0" oninput="document.getElementById('notif-unsafe-dur-display').textContent=parseFloat(this.value).toFixed(1)+' ث';saveNotifSettings()" style="width:100%;accent-color:var(--accent-red)">
+        </div>
+        <div style="margin-top:18px;padding:14px;background:rgba(252,129,129,.06);border:1px solid rgba(252,129,129,.2);border-radius:12px">
+          <div style="font-size:.93rem;color:var(--text-muted);margin-bottom:10px">معاينة رسالة التحذير:</div>
+          <div style="display:flex;align-items:center;gap:10px;padding:11px;background:rgba(252,129,129,.12);border-radius:9px;border:1px solid rgba(252,129,129,.35)">
+            <span style="font-size:1.3rem">⚠️</span>
+            <div><div style="font-size:.96rem;font-weight:700;color:var(--accent-red)">تحذير: Unsafe Mode مُفعَّل!</div><div style="font-size:.86rem;color:var(--text-muted)">Race Conditions والـ Data Corruption مفعّلة الآن</div></div>
+          </div>
+        </div>
+        <button onclick="testUnsafeWarning()" style="margin-top:14px;width:100%;padding:10px;background:rgba(252,129,129,.1);border:1px solid var(--accent-red);border-radius:11px;color:var(--accent-red);cursor:pointer;font-family:var(--font-main);font-size:.92rem">🔴 معاينة التحذير</button>
+      </div>
+      <div class="card-glass" style="flex:0 0 auto">
+        <div class="card-title"><i class="bi bi-clock-history"></i>سجل التنبيهات الأخيرة</div>
+        <div id="notif-log" style="max-height:160px;overflow-y:auto;font-size:.82rem;font-family:monospace;direction:ltr"></div>
+      </div>
+    </div>
+  </div>
+  <div id="unsafe-mode-overlay" style="display:none;position:fixed;inset:0;background:rgba(252,129,129,.08);border:3px solid var(--accent-red);z-index:9999;pointer-events:none;animation:unsafe-pulse 1s infinite"></div>
+  <style>@keyframes unsafe-pulse{0%,100%{opacity:1}50%{opacity:.4}}</style>
+</div>
+
+<!-- ========== DOCS ========== -->
+<div class="panel fade-in" id="panel-docs">
+  <div class="section-title"><div class="title-icon" style="background:rgba(183,148,244,.15)">📚</div>توثيق النظام</div>
+  <div class="pg-grid pg-2">
+    <div class="card-glass">
+      <div class="doc-section"><h3>🖥️ ما هو النظام؟</h3><p>LIVE SERVER MONITOR نظام مراقبة متكامل مبني بـ Python+Flask. يوفر رؤية فورية لأداء المعالج، الذاكرة، التخزين، الشبكة، والأمان.</p></div>
+      <div class="doc-section"><h3>🔄 نظام الـ Threads</h3><p>كل وحدة في Thread مستقل: MetricsThread، NetworkThread، ProcessThread، SecurityThread، SimulationThread.</p></div>
+      <div class="doc-section"><h3>🔒 Safe vs Unsafe Mode</h3><p><strong style="color:var(--accent-green)">Safe:</strong> threading.RLock() لحماية البيانات.<br><strong style="color:var(--accent-red)">Unsafe:</strong> بدون Locks لإظهار Race Conditions تعليمياً.</p></div>
+    </div>
+    <div class="card-glass">
+      <div class="doc-section"><h3>💻 Thread مع Lock</h3><div class="code-block">import threading
+lock = threading.RLock()
+shared = {"cpu": 0}
+
+def safe_update():
+    with lock:  # ← حماية
+        shared["cpu"] = get_cpu()
+
+def unsafe_update():
+    shared["cpu"] = get_cpu()  # Race!</div></div>
+      <div class="doc-section"><h3>🌐 Flask WebSocket</h3><div class="code-block">from flask_socketio import SocketIO
+socketio = SocketIO(app)
+
+@socketio.on("connect")
+def on_connect():
+    emit("data", get_metrics())
+
+// Client JS:
+socket.on("metrics_update", d => {
+    updateCharts(d);
+});</div></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end main-content -->
+
+
+<script>
+// ==================== SOCKET ====================
+const socket = io({ transports: ['websocket','polling'] });
+socket.on('connect', () => document.getElementById('connection-dot').style.background = 'var(--accent-green)');
+socket.on('disconnect', () => document.getElementById('connection-dot').style.background = 'var(--accent-red)');
+
+// ==================== STATE ====================
+let currentPanel = 'dashboard';
+let simIntensity = 'low';
+let allProcesses = [];
+let allConnections = [];
+let safeMode = true;
+let logsData = [];
+let killPendingPid = null;
+let killPendingName = '';
+let macBlacklist = [];
+let _prevSafeMode = true;  // tracks previous safe mode for sound trigger
+
+// ==================== CHARTS ====================
+Chart.defaults.color = '#718096';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.05)';
+Chart.defaults.font.family = 'Cairo, Tajawal, sans-serif';
+Chart.defaults.font.size = 11;
+
+function mkLine(id, datasets, yMax=100) {
+  const ctx = document.getElementById(id);
+  if (!ctx) return null;
+  return new Chart(ctx, {
+    type: 'line',
+    data: { labels: Array(30).fill(''), datasets },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      animation:{duration:200},
+      plugins:{legend:{position:'top',labels:{boxWidth:12,font:{size:11}}}},
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{maxTicksLimit:5,font:{size:10}}},
+        y:{min:0,max:yMax,grid:{color:'rgba(255,255,255,.04)'},ticks:{font:{size:10}}}
+      }
+    }
+  });
+}
+
+function ds(label,color,fill=true){return{label,data:Array(30).fill(0),borderColor:color,backgroundColor:color.replace(')',',0.1)').replace('var(','rgba(').replace(/[a-z-]+\)/i,'0.1)'),borderWidth:2,fill,tension:.4,pointRadius:0};}
+
+const chartCpuRam = mkLine('chart-cpu-ram',[
+  {label:'CPU %',data:Array(30).fill(0),borderColor:'#63b3ed',backgroundColor:'rgba(99,179,237,0.1)',borderWidth:2,fill:true,tension:.4,pointRadius:0},
+  {label:'RAM %',data:Array(30).fill(0),borderColor:'#b794f4',backgroundColor:'rgba(183,148,244,0.1)',borderWidth:2,fill:true,tension:.4,pointRadius:0}
+]);
+const chartNet = mkLine('chart-network',[
+  {label:'IN KB/s',data:Array(30).fill(0),borderColor:'#4fd1c5',backgroundColor:'rgba(79,209,197,0.1)',borderWidth:2,fill:true,tension:.4,pointRadius:0},
+  {label:'OUT KB/s',data:Array(30).fill(0),borderColor:'#68d391',backgroundColor:'rgba(104,211,145,0.1)',borderWidth:2,fill:true,tension:.4,pointRadius:0}
+],500);
+const chartCpuDetail = mkLine('chart-cpu-detail',[
+  {label:'CPU %',data:Array(30).fill(0),borderColor:'#63b3ed',backgroundColor:'rgba(99,179,237,0.15)',borderWidth:2,fill:true,tension:.4,pointRadius:0},
+  {label:'Load×25',data:Array(30).fill(0),borderColor:'#f6ad55',backgroundColor:'rgba(246,173,85,0.1)',borderWidth:1.5,fill:false,tension:.4,pointRadius:0}
+]);
+const chartSim = mkLine('chart-sim',[
+  {label:'CPU %',data:Array(30).fill(0),borderColor:'#fc8181',backgroundColor:'rgba(252,129,129,0.1)',borderWidth:2,fill:true,tension:.4,pointRadius:0},
+  {label:'RAM %',data:Array(30).fill(0),borderColor:'#f6ad55',backgroundColor:'rgba(246,173,85,0.1)',borderWidth:2,fill:true,tension:.4,pointRadius:0}
+]);
+const chartNetMini = mkLine('chart-net-mini',[
+  {label:'IN KB/s',data:Array(30).fill(0),borderColor:'#4fd1c5',backgroundColor:'rgba(79,209,197,0.15)',borderWidth:2,fill:true,tension:.4,pointRadius:0},
+  {label:'OUT KB/s',data:Array(30).fill(0),borderColor:'#68d391',backgroundColor:'rgba(104,211,145,0.15)',borderWidth:2,fill:true,tension:.4,pointRadius:0}
+],500);
+const chartProto = document.getElementById('chart-protocols') ? new Chart(document.getElementById('chart-protocols'),{
+  type:'doughnut',
+  data:{labels:['TCP','UDP'],datasets:[{data:[80,20],backgroundColor:['#63b3ed','#4fd1c5','#b794f4'],borderWidth:0}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{boxWidth:10,font:{size:11}}}}}
+}) : null;
+
+function push(chart,idx,val){if(!chart)return;chart.data.datasets[idx].data.shift();chart.data.datasets[idx].data.push(parseFloat(val)||0);chart.data.labels.shift();chart.data.labels.push(new Date().toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));chart.update('none');}
+
+// ==================== FORMAT SPEED ====================
+function fmtSpeed(mb_s){
+  const kb = mb_s * 1024;
+  if(kb < 1) return {val:'0',unit:'B/s'};
+  if(kb < 1024) return {val:kb.toFixed(1),unit:'KB/s'};
+  return {val:mb_s.toFixed(2),unit:'MB/s'};
+}
+
+// ==================== METRICS UPDATE ====================
+socket.on('metrics_update', m => {
+  const inS = fmtSpeed(m.net_recv_mb_s), outS = fmtSpeed(m.net_sent_mb_s);
+  // Topbar
+  set('tb-cpu', m.cpu_percent+'%');
+  set('tb-ram', m.ram_percent+'%');
+  set('tb-netin', inS.val+' '+inS.unit);
+  set('tb-netout', outS.val+' '+outS.unit);
+  // Dashboard rings
+  ring('ring-cpu',m.cpu_percent,'#63b3ed'); set('cpu-val',m.cpu_percent+'%');
+  set('cpu-cores',(m.cpu_per_core?m.cpu_per_core.length:1)+' أنوية');
+  ring('ring-ram',m.ram_percent,'#b794f4'); set('ram-val',m.ram_percent+'%');
+  set('ram-info',((m.ram_used_mb/1024).toFixed(1))+' / '+((m.ram_total_mb/1024).toFixed(1))+' GB');
+  ring('ring-disk',m.disk_percent,'#4fd1c5'); set('disk-val',m.disk_percent+'%');
+  set('disk-info',(m.disk_used_gb||0).toFixed(1)+' / '+(m.disk_total_gb||0).toFixed(1)+' GB');
+  // Dashboard net speed boxes
+  set('dash-net-in-val',inS.val); set('dash-net-in-unit',inS.unit);
+  set('dash-net-out-val',outS.val); set('dash-net-out-unit',outS.unit);
+  // Network panel speed
+  set('net-in-val',inS.val); set('net-in-unit',inS.unit);
+  set('net-out-val',outS.val); set('net-out-unit',outS.unit);
+  set('net-total-in',(m.net_recv_total_gb||0).toFixed(3)+' GB');
+  set('net-total-out',(m.net_sent_total_gb||0).toFixed(3)+' GB');
+  // System info
+  set('sys-host',m.hostname||'-'); set('sys-platform',m.platform||'-');
+  set('sys-uptime',fmtUptime(m.uptime_seconds));
+  set('sys-load',(m.load_avg||[0,0,0]).join(' | '));
+  set('sys-temp',m.temperature?m.temperature.toFixed(1)+' °C':'غير متاح');
+  // System panel details
+  set('ram-used-detail',(m.ram_used_mb||0).toFixed(0)+' MB');
+  set('ram-avail-detail',(m.ram_available_mb||0).toFixed(0)+' MB');
+  set('ram-buffers-detail',(m.ram_buffers_mb||0).toFixed(0)+' MB');
+  set('ram-cached-detail',(m.ram_cached_mb||0).toFixed(0)+' MB');
+  set('ram-total-detail',(m.ram_total_mb||0).toFixed(0)+' MB');
+  set('swap-used-detail',(m.swap_used_mb||0).toFixed(0)+' / '+(m.swap_total_mb||0).toFixed(0)+' MB');
+  set('swap-total-detail',(m.swap_total_mb||0).toFixed(0)+' MB');
+  set('disk-read',(m.disk_read_mb_s||0).toFixed(2)+' MB/s');
+  set('disk-write',(m.disk_write_mb_s||0).toFixed(2)+' MB/s');
+  set('disk-used-sys',(m.disk_used_gb||0).toFixed(2)+' GB');
+  set('disk-free-sys',(m.disk_free_gb||0).toFixed(2)+' GB');
+  set('disk-total-sys',(m.disk_total_gb||0).toFixed(2)+' GB');
+  set('cpu-freq-cur',(m.cpu_freq_cur_mhz||0)+' MHz');
+  set('sys-load-detail',(m.load_avg||[0,0,0]).join(' | '));
+  // Charts
+  push(chartCpuRam,0,m.cpu_percent); push(chartCpuRam,1,m.ram_percent);
+  push(chartNet,0,m.net_recv_kb_s); push(chartNet,1,m.net_sent_kb_s);
+  push(chartNetMini,0,m.net_recv_kb_s); push(chartNetMini,1,m.net_sent_kb_s);
+  push(chartCpuDetail,0,m.cpu_percent); push(chartCpuDetail,1,(m.load_avg?m.load_avg[0]*25:0));
+  push(chartSim,0,m.cpu_percent); push(chartSim,1,m.ram_percent);
+  // CPU cores
+  if(m.cpu_per_core && currentPanel==='system'){
+    const el = document.getElementById('cpu-cores-detail');
+    if(el) el.innerHTML = m.cpu_per_core.map((v,i)=>`
+      <div style="text-align:center;min-width:56px">
+        <div style="font-size:1.02rem;color:var(--text-muted)">نواة ${i+1}</div>
+        <div style="font-size:1.02rem;font-weight:700;color:${v>80?'var(--accent-red)':v>50?'var(--accent-yellow)':'var(--accent-green)'}">${v}%</div>
+        <div style="width:50px;height:4px;background:rgba(255,255,255,.1);border-radius:2px;margin:4px auto"><div style="width:${v}%;height:100%;background:${v>80?'var(--accent-red)':v>50?'var(--accent-yellow)':'var(--accent-green)'};border-radius:2px;transition:width .3s"></div></div>
+      </div>`).join('');
+  }
+});
+
+// ==================== NETWORK UPDATE ====================
+socket.on('network_update', d => {
+  set('conn-count',d.connection_count||0);
+  set('net-conn-count2',d.connection_count||0);
+  set('tb-conns',d.connection_count||0);
+
+  const ipsEl = document.getElementById('top-ips');
+  if(ipsEl){const ips=Object.entries(d.top_ips||{}).sort((a,b)=>b[1]-a[1]);ipsEl.innerHTML=ips.length?ips.slice(0,8).map(([ip,cnt])=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:.92rem"><span class="mono">${ip}</span><span style="color:var(--accent-blue)">${cnt}</span></div>`).join('') :'<div style="color:var(--text-muted);font-size:.92rem;padding:8px">لا يوجد</div>';}
+
+  const portsEl = document.getElementById('top-ports');
+  if(portsEl){const ports=Object.entries(d.top_ports||{}).sort((a,b)=>b[1]-a[1]);portsEl.innerHTML=ports.length?ports.slice(0,8).map(([p,cnt])=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:.92rem"><span class="mono">${p}</span><span style="color:var(--accent-cyan)">${cnt}</span></div>`).join('') :'<div style="color:var(--text-muted);font-size:.92rem;padding:8px">لا يوجد</div>';}
+
+  if(chartProto&&d.top_protocols){const k=Object.keys(d.top_protocols),v=Object.values(d.top_protocols);chartProto.data.labels=k;chartProto.data.datasets[0].data=v;chartProto.update('none');const prEl=document.getElementById('top-protocols');if(prEl)prEl.innerHTML=k.map((kk,i)=>`<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:.92rem"><span style="color:var(--text-secondary)">${kk}</span><span style="color:var(--accent-purple)">${v[i]}</span></div>`).join('');}
+});
+
+// ==================== CONNECTIONS ====================
+socket.on('connections_response', d => {
+  allConnections = d.connections||[];
+  renderConnections();
+});
+function renderConnections(){
+  const search=(document.getElementById('conn-search')?.value||'').toLowerCase();
+  const tbody=document.getElementById('connections-table');if(!tbody)return;
+  const filtered=allConnections.filter(c=>!search||c.remote_ip.includes(search)||c.local_ip.includes(search)||(c.process||'').includes(search)).slice(0,60);
+  tbody.innerHTML=filtered.map(c=>`<tr>
+    <td><span class="badge-status" style="background:rgba(99,179,237,.1);color:var(--accent-blue)">${c.protocol}</span></td>
+    <td class="mono">${c.local_ip}</td><td class="mono">${c.local_port}</td>
+    <td class="mono">${c.remote_ip}</td><td class="mono">${c.remote_port}</td>
+    <td><span class="badge-status s-${(c.status||'').toLowerCase()}">${c.status}</span></td>
+    <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.process||'-'}</td>
+  </tr>`).join('');
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  const si=document.getElementById('conn-search');
+  if(si)si.addEventListener('input',()=>renderConnections());
+});
+
+// ==================== PROCESSES ====================
+socket.on('processes_response', d => {
+  allProcesses = d.processes||[];
+  set('proc-count',allProcesses.length);
+  renderProcesses();
+});
+function renderProcesses(){
+  const search=(document.getElementById('proc-search')?.value||'').toLowerCase();
+  const sortBy=(document.getElementById('proc-sort')?.value||'cpu');
+  const tbody=document.getElementById('processes-table');if(!tbody)return;
+
+  let filtered=[...allProcesses].filter(p=>!search||p.name.toLowerCase().includes(search));
+
+  // Sort by selected column
+  const sortKey={
+    'cpu':      p=>-(p.cpu_percent||0),
+    'ram':      p=>-(p.memory_percent||0),
+    'net_recv': p=>-(p.net_recv_kb||0),
+    'net_sent': p=>-(p.net_sent_kb||0),
+    'net_total':p=>-(p.net_total_kb||0),
+  }[sortBy] || (p=>-(p.cpu_percent||0));
+  filtered.sort((a,b)=>sortKey(a)-sortKey(b));
+  filtered=filtered.slice(0,100);
+
+  tbody.innerHTML=filtered.map(p=>{
+    const netRecv=p.net_recv_kb||0;
+    const netSent=p.net_sent_kb||0;
+    const recvColor=netRecv>100?'var(--accent-red)':netRecv>10?'var(--accent-yellow)':'var(--accent-cyan)';
+    const sentColor=netSent>100?'var(--accent-red)':netSent>10?'var(--accent-yellow)':'var(--accent-green)';
+    const safeName=p.name.replace(/'/g,"\\'");
+    return `<tr>
+      <td class="mono">${p.pid}</td>
+      <td style="font-weight:600;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${p.name}">${p.name}</td>
+      <td style="color:${p.cpu_percent>50?'var(--accent-red)':p.cpu_percent>20?'var(--accent-yellow)':'var(--text-secondary)'}">${p.cpu_percent}%</td>
+      <td>${p.memory_percent}%</td>
+      <td class="mono" style="color:${recvColor};font-weight:${netRecv>0?'700':'400'}">${netRecv>0?netRecv.toFixed(2):'—'}</td>
+      <td class="mono" style="color:${sentColor};font-weight:${netSent>0?'700':'400'}">${netSent>0?netSent.toFixed(2):'—'}</td>
+      <td class="mono" style="color:var(--text-muted);font-size:1.02rem">${p.net_conns||0}</td>
+      <td><span class="badge-status s-${(p.status||'').toLowerCase()}">${p.status}</span></td>
+      <td class="mono" style="font-size:.99rem">${(p.username||'').slice(0,12)||'-'}</td>
+      <td class="mono">${p.runtime}</td>
+      <td><button class="kill-btn" onclick="requestKill(${p.pid},'${safeName}')">⊗ إنهاء</button></td>
+    </tr>`;
+  }).join('');
+}
+function filterProcesses(v){renderProcesses();}
+
+// Kill process
+function requestKill(pid,name){
+  killPendingPid=pid; killPendingName=name;
+  set('kill-confirm-msg',`هل تريد إنهاء العملية: <strong style="color:var(--accent-red)">${name}</strong> (PID: ${pid})؟`);
+  document.getElementById('kill-confirm').style.display='block';
+}
+function confirmKill(force){
+  if(!killPendingPid)return;
+  fetch(`/api/v1/processes/${killPendingPid}/kill`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({force})})
+    .then(r=>r.json()).then(d=>{
+      cancelKill();
+      if(d.error) alert('خطأ: '+d.error);
+      else { socket.emit('request_processes'); }
+    }).catch(e=>{ cancelKill(); alert('خطأ في الاتصال'); });
+}
+function cancelKill(){
+  killPendingPid=null; killPendingName='';
+  document.getElementById('kill-confirm').style.display='none';
+}
+
+// ==================== ALERTS ====================
+socket.on('alerts_update', d => {
+  const count=d.count||0;
+  set('alert-badge',count);
+  document.getElementById('alert-badge').className='badge-status '+(count>5?'sev-critical':count>0?'sev-high':'sev-low');
+  set('sec-total-alerts',count);
+  const html=(d.alerts||[]).length?d.alerts.map(a=>`
+    <div class="alert-item" style="border-right-color:${a.severity==='critical'?'var(--accent-red)':a.severity==='high'?'var(--accent-orange)':'var(--accent-yellow)'}">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+        <span style="font-size:.94rem;font-weight:600">${a.title||a.type}</span>
+        <span class="badge-status sev-${a.severity}" style="font-size:1.02rem">${a.severity}</span>
+      </div>
+      <div style="font-size:.99rem;color:var(--text-muted)">${a.description||''}</div>
+      <div style="font-size:.94rem;color:var(--text-muted);margin-top:3px">${a.timestamp||''} | ${a.source_ip||''}</div>
+    </div>`).join('') :'<div style="text-align:center;color:var(--text-muted);padding:20px;font-size:.94rem">✅ لا توجد تنبيهات</div>';
+  const m=document.getElementById('alerts-mini'); if(m)m.innerHTML=html;
+  const s=document.getElementById('security-alerts'); if(s)s.innerHTML=html;
+  // Alert type stats
+  const typeCounts={};
+  (d.alerts||[]).forEach(a=>{typeCounts[a.type]=(typeCounts[a.type]||0)+1;});
+  const statsEl=document.getElementById('alert-type-stats');
+  if(statsEl) statsEl.innerHTML=Object.entries(typeCounts).map(([t,c])=>`
+    <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:.94rem">
+      <span style="color:var(--text-secondary)">${t}</span>
+      <span style="font-weight:700;color:var(--accent-orange)">${c}</span>
+    </div>`).join('') || '<div style="font-size:.92rem;color:var(--text-muted);padding:8px">لا يوجد</div>';
+});
+
+// ==================== SYNC UPDATE ====================
+socket.on('sync_update', d => {
+  const wasSafe = safeMode;
+  safeMode=d.safe_mode;
+  const badge=document.getElementById('mode-badge');
+  const disp=document.getElementById('sync-mode-display');
+  if(d.safe_mode){badge.textContent='🔒 Safe Mode';badge.className='mode-badge mode-safe';if(disp){disp.textContent='🔒 Safe Mode نشط';disp.style.color='var(--accent-green)';}}
+  else{badge.textContent='⚠️ Unsafe Mode';badge.className='mode-badge mode-unsafe';if(disp){disp.textContent='⚠️ Unsafe Mode — Race Conditions مفعلة';disp.style.color='var(--accent-red)';}}
+  const e=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+  e('rc-race',d.race_conditions||0); e('rc-corrupt',d.data_corruptions||0); e('rc-lost',d.lost_updates||0);
+  if(d.last_event){const el=document.getElementById('rc-last-event');if(el)el.textContent='آخر حدث: '+d.last_event;}
+  // Trigger unsafe mode warning sound when switching FROM safe TO unsafe
+  if(wasSafe === true && d.safe_mode === false) {
+    if(typeof triggerUnsafeModeWarning === 'function') triggerUnsafeModeWarning();
+  }
+  _prevSafeMode = d.safe_mode;
+});
+
+// ==================== THREADS ====================
+socket.on('threads_update', d => {
+  const mini=document.getElementById('thread-list-mini');
+  if(mini) mini.innerHTML=Object.entries(d).map(([n,i])=>`<div style="display:flex;align-items:center;gap:6px;padding:3px 0"><div style="width:6px;height:6px;border-radius:50%;background:${i.running?'var(--accent-green)':'var(--accent-red)'}"></div><span>${n}</span></div>`).join('');
+  const cards=document.getElementById('thread-cards');
+  if(cards) cards.innerHTML=Object.entries(d).map(([n,i])=>`
+    <div class="col-md-4 col-sm-6">
+      <div class="card-glass ${i.running?'glow-green':'glow-red'}">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <div style="font-weight:700;font-size:1.02rem">${n}</div>
+          <span style="padding:3px 10px;border-radius:20px;font-size:.84rem;${i.running?'background:rgba(104,211,145,.15);color:var(--accent-green)':'background:rgba(252,129,129,.15);color:var(--accent-red)'}">
+            ${i.running?'● نشط':'○ متوقف'}
+          </span>
+        </div>
+        <div style="font-size:.99rem;color:var(--text-muted)">
+          التحديثات: ${i.updates||0}<br>
+          آخر تحديث: ${i.last_update?new Date(i.last_update*1000).toLocaleTimeString('ar'):'-'}
+        </div>
+      </div>
+    </div>`).join('');
+});
+
+// ==================== SIMULATION ====================
+socket.on('simulation_update', d => {
+  const ind=document.getElementById('sim-indicator');
+  if(ind) ind.style.display=d.active?'block':'none';
+});
+
+// ==================== LOGS ====================
+socket.on('logs_response', d => {
+  logsData=d.logs||[];
+  renderLogs();
+});
+function renderLogs(){
+  const el=document.getElementById('log-console');if(!el)return;
+  el.innerHTML=logsData.map(l=>`<div class="log-line"><span class="log-time">${l.timestamp}</span><span class="log-level-${l.level}">${l.level}</span><span class="log-category">[${l.category}]</span><span class="log-thread">${l.thread}</span><span class="log-msg">${l.message}</span></div>`).join('');
+  el.scrollTop=0;
+}
+function filterLogs(){
+  const cat=document.getElementById('log-category')?.value||'all';
+  const lvl=document.getElementById('log-level')?.value||'all';
+  socket.emit('request_logs',{limit:200,category:cat,level:lvl});
+}
+function clearLogsDisplay(){const el=document.getElementById('log-console');if(el)el.innerHTML='';}
+function downloadLogs(){
+  const rows=logsData.map(l=>`${l.timestamp},${l.level},${l.category},${l.thread},"${l.message}"`);
+  const csv='Timestamp,Level,Category,Thread,Message\n'+rows.join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='logs_'+Date.now()+'.csv';a.click();
+}
+
+// ==================== HARDWARE INFO ====================
+function loadHardwareInfo(){
+  fetch('/api/v1/hardware').then(r=>r.json()).then(d=>{
+    if(!d||!d.cpu_brand) return;
+    const cpu=document.getElementById('hw-cpu');
+    if(cpu) cpu.innerHTML=`
+      <div class="hw-spec-row"><span class="hw-label">الطراز</span><span class="hw-value">${d.cpu_brand||'N/A'}</span></div>
+      <div class="hw-spec-row"><span class="hw-label">المعمارية</span><span class="hw-value">${d.cpu_arch||'N/A'}</span></div>
+      <div class="hw-spec-row"><span class="hw-label">الأنوية الفيزيائية</span><span class="hw-value">${d.cpu_physical_cores||'-'}</span></div>
+      <div class="hw-spec-row"><span class="hw-label">الأنوية المنطقية</span><span class="hw-value">${d.cpu_logical_cores||'-'}</span></div>
+      <div class="hw-spec-row"><span class="hw-label">أقصى تردد</span><span class="hw-value">${d.cpu_freq_max_mhz||0} MHz</span></div>`;
+
+    const ram=document.getElementById('hw-ram');
+    if(ram) ram.innerHTML=`
+      <div class="hw-spec-row"><span class="hw-label">إجمالي RAM</span><span class="hw-value" style="color:var(--accent-purple)">${d.ram_total_gb||0} GB</span></div>
+      <div class="hw-spec-row"><span class="hw-label">إجمالي Swap</span><span class="hw-value">${d.swap_total_gb||0} GB</span></div>`;
+
+    const os=document.getElementById('hw-os');
+    if(os) os.innerHTML=`
+      <div class="hw-spec-row"><span class="hw-label">النظام</span><span class="hw-value">${d.os_name||'-'}</span></div>
+      <div class="hw-spec-row"><span class="hw-label">الإصدار</span><span class="hw-value">${d.os_release||'-'}</span></div>
+      <div class="hw-spec-row"><span class="hw-label">اسم المضيف</span><span class="hw-value">${d.hostname||'-'}</span></div>
+      <div class="hw-spec-row"><span class="hw-label">Python</span><span class="hw-value">${d.python_version||'-'}</span></div>
+      <div class="hw-spec-row"><span class="hw-label">وقت آخر إقلاع</span><span class="hw-value">${d.boot_time||'-'}</span></div>`;
+
+    const netEl=document.getElementById('hw-net');
+    if(netEl&&d.net_interfaces) netEl.innerHTML=(d.net_interfaces||[]).map(i=>`
+      <div style="padding:10px;margin-bottom:8px;background:rgba(255,255,255,.03);border-radius:10px;border:1px solid var(--border)">
+        <div style="font-weight:700;font-size:.97rem;margin-bottom:6px;color:${i.is_up?'var(--accent-green)':'var(--text-muted)'}">
+          ${i.is_up?'🟢':'🔴'} ${i.name} ${i.speed_mb?'('+i.speed_mb+' Mbps)':''}
+        </div>
+        <div class="hw-spec-row"><span class="hw-label">IPv4</span><span class="hw-value">${i.ipv4||'-'}</span></div>
+        <div class="hw-spec-row"><span class="hw-label">IPv6</span><span class="hw-value" style="font-size:.84rem">${i.ipv6||'-'}</span></div>
+        <div class="hw-spec-row"><span class="hw-label">MAC</span><span class="hw-value" style="color:var(--accent-yellow)">${i.mac||'-'}</span></div>
+      </div>`).join('');
+
+    const disksEl=document.getElementById('hw-disks');
+    if(disksEl&&d.disks) disksEl.innerHTML=`<div class="row g-3">${(d.disks||[]).map(dk=>`
+      <div class="col-md-4">
+        <div style="padding:12px;background:rgba(255,255,255,.03);border-radius:10px;border:1px solid var(--border)">
+          <div style="font-weight:700;margin-bottom:8px;font-size:.97rem">${dk.device} <span style="color:var(--text-muted);font-size:.99rem">(${dk.fstype||'-'})</span></div>
+          <div style="font-size:.92rem;color:var(--text-muted);margin-bottom:6px">📁 ${dk.mountpoint}</div>
+          <div class="disk-bar-wrap">
+            <div class="disk-bar-bg"><div class="disk-bar-fill" style="width:${dk.percent}%;background:${dk.percent>90?'var(--accent-red)':dk.percent>70?'var(--accent-yellow)':'var(--accent-cyan)'}"></div></div>
+            <span style="font-size:.92rem;font-weight:700;min-width:36px">${dk.percent}%</span>
+          </div>
+          <div style="font-size:1.02rem;color:var(--text-muted)">
+            مستخدم: ${dk.used_gb} GB | حر: ${dk.free_gb} GB | إجمالي: ${dk.total_gb} GB
+          </div>
+        </div>
+      </div>`).join('')}</div>`;
+  });
+}
+
+// ==================== MAC ADDRESSES ====================
+function loadMacAddresses(){
+  fetch('/api/v1/network/mac').then(r=>r.json()).then(d=>{
+    macBlacklist=d.blacklisted||[];
+    set('mac-blacklist-count',macBlacklist.length);
+    set('sec-blacklist-count', (shared_state_blacklist_len||0));
+
+    const ifEl=document.getElementById('mac-interfaces-table');
+    if(ifEl) ifEl.innerHTML=`<table class="data-table"><thead><tr><th>الواجهة</th><th>MAC Address</th><th>حالة</th><th>إجراء</th></tr></thead><tbody>`+
+      Object.entries(d.interfaces||{}).map(([iface,mac])=>{
+        const blocked=macBlacklist.includes(mac.toUpperCase());
+        return `<tr>
+          <td style="font-weight:600">${iface}</td>
+          <td class="mono" style="color:var(--accent-yellow)">${mac}</td>
+          <td><span class="badge-status ${blocked?'sev-critical':'sev-low'}">${blocked?'محظور':'نشط'}</span></td>
+          <td>${blocked?`<button onclick="unblockMAC('${mac}')" class="action-btn success" style="padding:3px 8px;font-size:.84rem">رفع الحظر</button>`:`<button onclick="blockMACDirect('${mac}')" class="kill-btn">حظر</button>`}</td>
+        </tr>`;}).join('')+`</tbody></table>`;
+
+    const blEl=document.getElementById('mac-blacklist-list');
+    if(blEl) blEl.innerHTML=macBlacklist.length?macBlacklist.map(mac=>`
+      <div class="mac-row">
+        <span class="mono" style="color:var(--accent-red)">${mac}</span>
+        <button onclick="unblockMAC('${mac}')" class="action-btn success" style="padding:3px 8px;font-size:.84rem">رفع</button>
+      </div>`).join('') : '<div style="font-size:.92rem;color:var(--text-muted);padding:8px">لا يوجد حظر</div>';
+  });
+}
+function blockMAC(){
+  const mac=document.getElementById('mac-block-input')?.value?.trim().toUpperCase();
+  if(!mac)return;
+  fetch('/api/v1/network/mac/blacklist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mac})})
+    .then(()=>{document.getElementById('mac-block-input').value=''; loadMacAddresses();});
+}
+function blockMACDirect(mac){
+  fetch('/api/v1/network/mac/blacklist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mac})})
+    .then(()=>loadMacAddresses());
+}
+function unblockMAC(mac){
+  fetch('/api/v1/network/mac/blacklist/'+encodeURIComponent(mac),{method:'DELETE'}).then(()=>loadMacAddresses());
+}
+
+// ==================== SECURITY HELPERS ====================
+function clearAllAlerts(){
+  fetch('/api/v1/security/alerts/clear',{method:'POST'}).then(()=>loadBlacklist());
+}
+function clearSuspicious(){
+  fetch('/api/v1/security/suspicious').then(r=>r.json()).then(ips=>{
+    Promise.all(ips.map(ip=>fetch('/api/v1/security/suspicious/'+ip+'/clear',{method:'POST'}))).then(loadSuspicious);
+  });
+}
+function loadSuspicious(){
+  fetch('/api/v1/security/suspicious').then(r=>r.json()).then(ips=>{
+    set('sec-suspicious-count',ips.length);
+    const el=document.getElementById('suspicious-items');
+    if(el) el.innerHTML=ips.length?ips.map(ip=>`
+      <div class="mac-row">
+        <span class="mono" style="color:var(--accent-yellow)">${ip}</span>
+        <div style="display:flex;gap:4px">
+          <button onclick="addBlacklistFromSuspicious('${ip}')" class="kill-btn" style="font-size:1.02rem">حظر</button>
+          <button onclick="clearOneSuspicious('${ip}')" class="action-btn" style="padding:2px 8px;font-size:1.02rem">مسح</button>
+        </div>
+      </div>`).join('') :'<div style="font-size:.92rem;color:var(--text-muted);padding:8px">لا توجد IPs مشبوهة</div>';
+  });
+}
+function addBlacklistFromSuspicious(ip){
+  document.getElementById('blacklist-input').value=ip;
+  addToBlacklist();
+}
+function clearOneSuspicious(ip){
+  fetch('/api/v1/security/suspicious/'+ip+'/clear',{method:'POST'}).then(loadSuspicious);
+}
+function exportSecurityLog(){
+  fetch('/api/v1/security/alerts?limit=200').then(r=>r.json()).then(alerts=>{
+    const rows=alerts.map(a=>`${a.timestamp},${a.type},${a.severity},${a.source_ip},"${a.description||''}"`);
+    const csv='Timestamp,Type,Severity,IP,Description\n'+rows.join('\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='security_'+Date.now()+'.csv';a.click();
+  });
+}
+function addToBlacklist(){
+  const ip=document.getElementById('blacklist-input')?.value?.trim();
+  const reason=document.getElementById('blacklist-reason')?.value?.trim()||'يدوي';
+  if(!ip)return;
+  fetch('/api/v1/security/blacklist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ip,reason})})
+    .then(()=>{loadBlacklist();document.getElementById('blacklist-input').value='';document.getElementById('blacklist-reason').value='';});
+}
+function addToWhitelist(){
+  const ip=document.getElementById('whitelist-input')?.value?.trim();
+  if(!ip)return;
+  fetch('/api/v1/security/whitelist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ip})})
+    .then(()=>{loadWhitelist();document.getElementById('whitelist-input').value='';});
+}
+function loadBlacklist(){
+  fetch('/api/v1/security/blacklist').then(r=>r.json()).then(ips=>{
+    set('sec-blacklist-count',ips.length);
+    const el=document.getElementById('blacklist-items');
+    if(el) el.innerHTML=ips.length?ips.map(ip=>`
+      <div class="mac-row">
+        <span class="mono" style="color:var(--accent-red)">${ip}</span>
+        <button onclick="removeBlacklist('${ip}')" class="action-btn danger" style="padding:2px 8px;font-size:.84rem">إزالة</button>
+      </div>`).join('') : '<div style="font-size:.92rem;color:var(--text-muted);padding:8px">القائمة فارغة</div>';
+  });
+}
+function removeBlacklist(ip){fetch('/api/v1/security/blacklist/'+ip,{method:'DELETE'}).then(loadBlacklist);}
+function loadWhitelist(){
+  fetch('/api/v1/security/whitelist').then(r=>r.json()).then(ips=>{
+    set('sec-whitelist-count',ips.length);
+    const el=document.getElementById('whitelist-items');
+    if(el) el.innerHTML=ips.length?ips.map(ip=>`
+      <div class="mac-row">
+        <span class="mono" style="color:var(--accent-green)">${ip}</span>
+        <button onclick="removeWhitelist('${ip}')" class="action-btn" style="padding:2px 8px;font-size:.84rem;border-color:rgba(252,129,129,.4);color:var(--accent-red)">إزالة</button>
+      </div>`).join('') : '<div style="font-size:.92rem;color:var(--text-muted);padding:8px">القائمة فارغة</div>';
+  });
+}
+function removeWhitelist(ip){fetch('/api/v1/security/whitelist/'+ip,{method:'DELETE'}).then(loadWhitelist);}
+
+// ==================== SIMULATION ====================
+function setIntensity(l){simIntensity=l;['low','medium','high'].forEach(x=>{const b=document.getElementById('int-'+x);if(b)b.classList.toggle('active',x===l);});}
+function startSimulation(){
+  const modules=[];['cpu','ram','network','connections','requests'].forEach(m=>{const e=document.getElementById('mod-'+m);if(e&&e.checked)modules.push(m);});
+  if(!modules.length){alert('اختر وحدة واحدة على الأقل');return;}
+  fetch('/api/v1/simulation/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({modules,intensity:simIntensity})});
+}
+function stopSimulation(){
+  fetch('/api/v1/simulation/stop',{method:'POST'});
+  ['cpu','ram','network','connections','requests'].forEach(m=>{const e=document.getElementById('mod-'+m);if(e)e.checked=false;});
+}
+
+// ==================== SYNC MODE ====================
+function toggleSyncMode(){
+  fetch('/api/v1/sync/mode',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({safe_mode:!safeMode})});
+}
+
+// ==================== PANEL NAV ====================
+function showPanel(name){
+  currentPanel=name;
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(s=>s.classList.remove('active'));
+  const p=document.getElementById('panel-'+name);if(p){p.classList.add('active');p.classList.add('fade-in');}
+  const s=document.querySelector('[data-panel="'+name+'"]');if(s)s.classList.add('active');
+  if(name==='network'){socket.emit('request_connections');loadMacAddresses();}
+  if(name==='processes')socket.emit('request_processes');
+  if(name==='logs')filterLogs();
+  if(name==='hardware')loadHardwareInfo();
+  if(name==='security'){loadBlacklist();loadWhitelist();loadSuspicious();}
+  if(name==='notifications'){applyNotifSettingsToUI();renderNotifLog();}
+  if(name==='process-history'){phLoadSummary();phLoadTable();}
+  if(name==='file-activity'){faLoadSummary();faLoadTable();}
+  if(name==='thread-inspector'){tiLoadCards();}
+  if(name==='dashboard'){loadDashboardWidgets();}
+}
+
+// ==================== PERIODIC ====================
+setInterval(()=>{
+  if(currentPanel==='network'){socket.emit('request_connections');loadMacAddresses();}
+  if(currentPanel==='processes')socket.emit('request_processes');
+  if(currentPanel==='logs')filterLogs();
+  if(currentPanel==='security'){loadSuspicious();}
+  if(currentPanel==='process-history'){phLoadSummary();phLoadTable();}
+  if(currentPanel==='file-activity'){faLoadSummary();faLoadTable();}
+  if(currentPanel==='thread-inspector'){tiLoadCards();}
+  if(currentPanel==='dashboard'){loadDashboardWidgets();}
+},3000);
+setInterval(()=>{if(currentPanel==='hardware')loadHardwareInfo();},15000);
+
+// ==================== HELPERS ====================
+function set(id,html){const e=document.getElementById(id);if(e)e.innerHTML=html;}
+function ring(id,pct,color){const e=document.getElementById(id);if(!e)return;const circ=245.0;e.style.strokeDashoffset=circ-(pct/100)*circ;e.style.stroke=pct>90?'var(--accent-red)':pct>70?'var(--accent-yellow)':color;}
+function fmtUptime(s){if(!s)return'-';const d=Math.floor(s/86400),h=Math.floor((s%86400)/3600),m=Math.floor((s%3600)/60);return d+'يوم '+h+':'+String(m).padStart(2,'0')+' ساعة';}
+let shared_state_blacklist_len=0;
+
+
+// ==================== SOUND ENGINE ====================
+// Pure Web Audio API — no external files, no freezing UI
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let _audioCtx = null;
+let _soundLock = false;           // prevent overlapping sounds
+let _periodicTimer = null;        // setInterval handle
+let _nextAlertIn = 0;             // countdown seconds
+let _notifLog = [];               // in-memory log
+let _soundType = 'beep';          // current sound type
+// _prevSafeMode declared in STATE section above
+
+// Lazy-create AudioContext (browsers require user gesture first)
+function getAudioCtx() {
+  if (!_audioCtx) {
+    try { _audioCtx = new AudioCtx(); } catch(e) { return null; }
+  }
+  if (_audioCtx.state === 'suspended') _audioCtx.resume();
+  return _audioCtx;
+}
+
+// Core tone generator
+function playTone(frequency, duration, type='sine', volume=0.5, startDelay=0) {
+  return new Promise(resolve => {
+    const ctx = getAudioCtx();
+    if (!ctx) { resolve(); return; }
+    try {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = type;
+      osc.frequency.setValueAtTime(frequency, ctx.currentTime + startDelay);
+      gain.gain.setValueAtTime(0, ctx.currentTime + startDelay);
+      gain.gain.linearRampToValueAtTime(volume, ctx.currentTime + startDelay + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + startDelay + duration);
+      osc.start(ctx.currentTime + startDelay);
+      osc.stop(ctx.currentTime + startDelay + duration + 0.05);
+      osc.onended = resolve;
+    } catch(e) { resolve(); }
+  });
+}
+
+// Sound profiles
+function playBeep(dur, vol) {
+  return playTone(880, dur, 'sine', vol);
+}
+function playPing(dur, vol) {
+  return new Promise(async resolve => {
+    await playTone(1047, dur * 0.3, 'sine', vol);
+    await playTone(1318, dur * 0.7, 'sine', vol * 0.6);
+    resolve();
+  });
+}
+function playPulse(dur, vol) {
+  return new Promise(async resolve => {
+    const pulses = Math.max(1, Math.round(dur * 3));
+    for (let i = 0; i < pulses; i++) {
+      await playTone(660, 0.08, 'square', vol * 0.4);
+      await new Promise(r => setTimeout(r, 60));
+    }
+    resolve();
+  });
+}
+function playAlarm(dur, vol) {
+  return new Promise(async resolve => {
+    const end = Date.now() + dur * 1000;
+    let hi = true;
+    while (Date.now() < end) {
+      await playTone(hi ? 1200 : 800, 0.15, 'sawtooth', vol * 0.5);
+      hi = !hi;
+    }
+    resolve();
+  });
+}
+function playUnsafeWarning(dur, vol) {
+  // Descending alarm — clearly different from normal sounds
+  return new Promise(async resolve => {
+    await playTone(1400, 0.12, 'sawtooth', vol * 0.7);
+    await playTone(1100, 0.12, 'sawtooth', vol * 0.7);
+    await playTone(800,  0.12, 'sawtooth', vol * 0.7);
+    if (dur > 1) {
+      await new Promise(r => setTimeout(r, 200));
+      await playTone(1400, 0.12, 'sawtooth', vol * 0.7);
+      await playTone(800,  dur - 0.7, 'square', vol * 0.4);
+    }
+    resolve();
+  });
+}
+
+// Main play dispatcher (non-blocking, overlap-safe)
+async function playSound(profile='beep', duration=1.0, volume=0.7) {
+  if (_soundLock) return;
+  _soundLock = true;
+  const vol = volume / 100;
+  try {
+    switch(profile) {
+      case 'ping':  await playPing(duration, vol);  break;
+      case 'pulse': await playPulse(duration, vol); break;
+      case 'alarm': await playAlarm(duration, vol); break;
+      default:      await playBeep(duration, vol);  break;
+    }
+  } catch(e) {}
+  _soundLock = false;
+}
+
+async function playUnsafeModeSound(duration, volume) {
+  if (_soundLock) return;
+  _soundLock = true;
+  try { await playUnsafeWarning(duration, volume / 100); } catch(e) {}
+  _soundLock = false;
+}
+
+// ==================== NOTIFICATION MANAGER ====================
+
+let notifSettings = {
+  sound_enabled: true,
+  interval_sec: 30,
+  duration_sec: 1.0,
+  volume: 70,
+  sound_type: 'beep',
+  unsafe_mode_enabled: true,
+  unsafe_duration_sec: 5.0,
+};
+
+function loadNotifSettings() {
+  try {
+    const saved = localStorage.getItem('lsmon_notif_settings');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      notifSettings = { ...notifSettings, ...parsed };
+    }
+  } catch(e) {}
+  applyNotifSettingsToUI();
+  // Sync with backend
+  fetch('/api/v1/alerts/settings').then(r => r.json()).then(d => {
+    notifSettings.interval_sec     = d.interval_sec     || notifSettings.interval_sec;
+    notifSettings.duration_sec     = d.duration_sec     || notifSettings.duration_sec;
+    notifSettings.unsafe_mode_enabled = d.unsafe_mode_enabled !== undefined ? d.unsafe_mode_enabled : notifSettings.unsafe_mode_enabled;
+    notifSettings.unsafe_duration_sec = d.unsafe_duration_sec || notifSettings.unsafe_duration_sec;
+    applyNotifSettingsToUI();
+  }).catch(() => {});
+}
+
+function applyNotifSettingsToUI() {
+  const s = notifSettings;
+  const el = id => document.getElementById(id);
+  if (el('notif-enabled'))       el('notif-enabled').checked     = s.sound_enabled;
+  if (el('notif-interval'))      { el('notif-interval').value    = s.interval_sec; el('notif-interval-display').textContent = s.interval_sec + ' ث'; }
+  if (el('notif-duration'))      { el('notif-duration').value    = s.duration_sec; el('notif-duration-display').textContent = parseFloat(s.duration_sec).toFixed(1) + ' ث'; }
+  if (el('notif-volume'))        { el('notif-volume').value      = s.volume; el('notif-vol-display').textContent = s.volume + '%'; }
+  if (el('notif-unsafe-enabled'))el('notif-unsafe-enabled').checked = s.unsafe_mode_enabled;
+  if (el('notif-unsafe-duration')){ el('notif-unsafe-duration').value = s.unsafe_duration_sec; el('notif-unsafe-dur-display').textContent = parseFloat(s.unsafe_duration_sec).toFixed(1) + ' ث'; }
+  setSoundType(s.sound_type || 'beep', false);
+  updateNotifStatusBar();
+}
+
+function saveNotifSettings() {
+  const el = id => document.getElementById(id);
+  notifSettings.sound_enabled     = el('notif-enabled')?.checked ?? true;
+  notifSettings.interval_sec      = parseInt(el('notif-interval')?.value || 30);
+  notifSettings.duration_sec      = parseFloat(el('notif-duration')?.value || 1.0);
+  notifSettings.volume            = parseInt(el('notif-volume')?.value || 70);
+  notifSettings.unsafe_mode_enabled = el('notif-unsafe-enabled')?.checked ?? true;
+  notifSettings.unsafe_duration_sec = parseFloat(el('notif-unsafe-duration')?.value || 5.0);
+  // Persist in localStorage
+  try { localStorage.setItem('lsmon_notif_settings', JSON.stringify(notifSettings)); } catch(e) {}
+  // Sync with backend
+  fetch('/api/v1/alerts/settings', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      sound_enabled:        notifSettings.sound_enabled,
+      interval_sec:         notifSettings.interval_sec,
+      duration_sec:         notifSettings.duration_sec,
+      unsafe_mode_enabled:  notifSettings.unsafe_mode_enabled,
+      unsafe_duration_sec:  notifSettings.unsafe_duration_sec,
+    })
+  }).catch(() => {});
+  // Restart periodic timer with new interval
+  restartPeriodicTimer();
+  updateNotifStatusBar();
+}
+
+function setSoundType(type, doSave=true) {
+  _soundType = type;
+  notifSettings.sound_type = type;
+  ['beep','ping','pulse','alarm'].forEach(t => {
+    const btn = document.getElementById('snd-' + t);
+    if (btn) btn.classList.toggle('active', t === type);
+  });
+  if (doSave) {
+    try { localStorage.setItem('lsmon_notif_settings', JSON.stringify(notifSettings)); } catch(e) {}
+  }
+}
+
+function updateNotifStatusBar() {
+  const bar  = document.getElementById('notif-status-bar');
+  const dot  = document.getElementById('notif-status-dot');
+  const txt  = document.getElementById('notif-status-text');
+  if (!bar) return;
+  if (notifSettings.sound_enabled) {
+    bar.style.background  = 'rgba(104,211,145,.08)';
+    bar.style.borderColor = 'rgba(104,211,145,.25)';
+    if (dot) { dot.style.background = 'var(--accent-green)'; dot.style.boxShadow = '0 0 8px var(--accent-green)'; }
+    if (txt) { txt.textContent = 'التنبيهات الصوتية مُفعَّلة'; txt.style.color = 'var(--accent-green)'; }
+  } else {
+    bar.style.background  = 'rgba(160,174,192,.05)';
+    bar.style.borderColor = 'rgba(160,174,192,.15)';
+    if (dot) { dot.style.background = 'var(--text-muted)'; dot.style.boxShadow = 'none'; }
+    if (txt) { txt.textContent = 'التنبيهات الصوتية مُعطَّلة'; txt.style.color = 'var(--text-muted)'; }
+  }
+}
+
+// Countdown display
+function updateCountdown() {
+  const el = document.getElementById('notif-next-text');
+  if (!el) return;
+  if (!notifSettings.sound_enabled) { el.textContent = '— التنبيهات معطّلة'; return; }
+  _nextAlertIn = Math.max(0, _nextAlertIn - 1);
+  el.textContent = `التنبيه التالي خلال ${_nextAlertIn} ثانية`;
+}
+setInterval(updateCountdown, 1000);
+
+// ==================== PERIODIC ALERT TIMER ====================
+
+function restartPeriodicTimer() {
+  if (_periodicTimer) clearInterval(_periodicTimer);
+  _nextAlertIn = notifSettings.interval_sec;
+  if (!notifSettings.sound_enabled) return;
+  _periodicTimer = setInterval(() => {
+    _nextAlertIn = notifSettings.interval_sec;
+    if (notifSettings.sound_enabled && !_soundLock) {
+      playSound(_soundType, notifSettings.duration_sec, notifSettings.volume);
+      addNotifLog('🔔 تنبيه دوري', 'info');
+    }
+  }, notifSettings.interval_sec * 1000);
+}
+
+// ==================== TEST FUNCTIONS ====================
+
+function testSound() {
+  // Resume AudioContext on first user click
+  if (_audioCtx && _audioCtx.state === 'suspended') _audioCtx.resume();
+  playSound(_soundType, notifSettings.duration_sec, notifSettings.volume);
+  addNotifLog('▶ اختبار الصوت: ' + _soundType, 'info');
+}
+
+function testUnsafeWarning() {
+  playUnsafeModeSound(notifSettings.unsafe_duration_sec, notifSettings.volume);
+  showUnsafeModeVisual(notifSettings.unsafe_duration_sec * 1000);
+  addNotifLog('🔴 معاينة تحذير Unsafe Mode', 'warning');
+}
+
+// ==================== UNSAFE MODE WARNING ====================
+
+function triggerUnsafeModeWarning() {
+  if (!notifSettings.unsafe_mode_enabled) return;
+  if (_soundLock) return;
+  playUnsafeModeSound(notifSettings.unsafe_duration_sec, notifSettings.volume);
+  showUnsafeModeVisual(notifSettings.unsafe_duration_sec * 1000);
+  addNotifLog('⚠️ تحذير: تم تفعيل Unsafe Mode', 'warning');
+}
+
+function showUnsafeModeVisual(durationMs) {
+  const overlay = document.getElementById('unsafe-mode-overlay');
+  if (!overlay) return;
+  overlay.style.display = 'block';
+  setTimeout(() => { overlay.style.display = 'none'; }, durationMs);
+}
+
+// (safe mode change detection merged into main sync_update handler below)
+
+// ==================== LOG ====================
+
+function addNotifLog(msg, level='info') {
+  const now = new Date().toLocaleTimeString('ar');
+  _notifLog.unshift({ time: now, msg, level });
+  if (_notifLog.length > 50) _notifLog.pop();
+  renderNotifLog();
+}
+
+function renderNotifLog() {
+  const el = document.getElementById('notif-log');
+  if (!el) return;
+  const colors = { info: 'var(--accent-cyan)', warning: 'var(--accent-orange)', error: 'var(--accent-red)' };
+  el.innerHTML = _notifLog.slice(0, 20).map(e =>
+    `<div style="padding:2px 0;border-bottom:1px solid rgba(255,255,255,.04)">
+      <span style="color:var(--text-muted)">${e.time}</span>
+      <span style="color:${colors[e.level]||'var(--text-secondary)'}"> ${e.msg}</span>
+    </div>`
+  ).join('') || '<span style="color:var(--text-muted);font-size:.9rem">لا توجد سجلات بعد</span>';
+}
+
+// ==================== INIT NOTIFICATIONS ====================
+// Called after DOM load + settings loaded
+function initNotifications() {
+  loadNotifSettings();
+  restartPeriodicTimer();
+  addNotifLog('✅ نظام التنبيهات جاهز', 'info');
+}
+
+// ==================== INIT ====================
+window.addEventListener('load',()=>{
+  loadBlacklist();loadWhitelist();loadSuspicious();loadMacAddresses();
+  loadHardwareInfo();loadSecuritySettings();
+  initNotifications();
+  loadDashboardWidgets();
+});
+
+// ==================== SECURITY SETTINGS SYNC ====================
+function updateSecuritySetting(key, value) {
+  fetch('/api/v1/security/settings', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({[key]: value})
+  });
+}
+function loadSecuritySettings() {
+  fetch('/api/v1/security/settings').then(r=>r.json()).then(d=>{
+    const m = {
+      'detect_port_scan':      'detect-portscan',
+      'detect_brute_force':    'detect-bruteforce',
+      'detect_traffic_spikes': 'detect-spikes',
+      'detect_realtime':       'detect-realtime',
+    };
+    Object.entries(m).forEach(([k,id])=>{
+      const el = document.getElementById(id);
+      if(el) el.checked = d[k] !== false;
+    });
+  });
+}
+
+// ==================== MINI-SIEM: HELPERS ====================
+function fmtBytes(n){
+  n = n||0;
+  if(n < 1024) return n+' B';
+  if(n < 1024*1024) return (n/1024).toFixed(1)+' KB';
+  if(n < 1024*1024*1024) return (n/1024/1024).toFixed(1)+' MB';
+  return (n/1024/1024/1024).toFixed(2)+' GB';
+}
+function fmtDuration(sec){
+  if(sec===null||sec===undefined) return '—';
+  sec = Math.max(0, Math.round(sec));
+  const h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), s = sec%60;
+  if(h>0) return h+'h '+m+'m';
+  if(m>0) return m+'m '+s+'s';
+  return s+'s';
+}
+function fmtTime(iso){
+  if(!iso) return '—';
+  try{ const d=new Date(iso); return d.toLocaleString('en-GB',{hour12:false}); }catch(e){return iso;}
+}
+function escHtml(s){
+  if(s===null||s===undefined) return '';
+  return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ==================== PROCESS HISTORY PAGE ====================
+let phPage = 1;
+let phTotalPages = 1;
+
+function phBuildQuery(){
+  const params = new URLSearchParams();
+  params.set('page', phPage);
+  params.set('per_page', 25);
+  const name = document.getElementById('ph-f-name')?.value.trim();
+  const pid = document.getElementById('ph-f-pid')?.value.trim();
+  const status = document.getElementById('ph-f-status')?.value;
+  const start = document.getElementById('ph-f-start')?.value;
+  const end = document.getElementById('ph-f-end')?.value;
+  if(name) params.set('process_name', name);
+  if(pid) params.set('pid', pid);
+  if(status && status!=='all') params.set('status', status);
+  if(start) params.set('start', start);
+  if(end) params.set('end', end);
+  return params.toString();
+}
+
+function phLoadSummary(){
+  fetch('/api/v1/siem/processes/summary').then(r=>r.json()).then(d=>{
+    set('ph-active', d.active_processes ?? 0);
+    set('ph-today', d.processes_today ?? 0);
+    set('ph-total', d.total_records ?? 0);
+    set('ph-conns', d.total_connections ?? 0);
+    set('ph-upload', fmtBytes(d.total_upload_bytes));
+    set('ph-download', fmtBytes(d.total_download_bytes));
+    set('ph-ips', d.unique_remote_ips ?? 0);
+  }).catch(()=>{});
+}
+
+function phLoadTable(){
+  fetch('/api/v1/siem/processes/list?'+phBuildQuery()).then(r=>r.json()).then(d=>{
+    phTotalPages = d.pages || 1;
+    const tbody = document.getElementById('ph-table');
+    if(!tbody) return;
+    if(!d.items || d.items.length===0){
+      tbody.innerHTML = '<tr><td colspan="10" class="empty-state">لا توجد سجلات</td></tr>';
+    } else {
+      tbody.innerHTML = d.items.map(p=>`
+        <tr style="cursor:pointer" onclick="phShowDetails(${p.id})">
+          <td>${escHtml(p.process_name)}</td>
+          <td class="mono">${p.pid}</td>
+          <td class="mono">${fmtTime(p.start_time)}</td>
+          <td class="mono">${fmtTime(p.end_time)}</td>
+          <td>${fmtDuration(p.duration_seconds)}</td>
+          <td style="color:var(--accent-cyan)">${fmtBytes(p.total_bytes_sent)}</td>
+          <td style="color:var(--accent-green)">${fmtBytes(p.total_bytes_received)}</td>
+          <td>${p.connections_count}</td>
+          <td>${p.remote_ip_count}</td>
+          <td><span class="badge-status ${p.is_active?'s-established':'s-none'}">${p.is_active?'Active':'Finished'}</span></td>
+        </tr>`).join('');
+    }
+    set('ph-page-info', `صفحة ${d.page} من ${d.pages} — إجمالي ${d.total}`);
+  }).catch(()=>{
+    const tbody = document.getElementById('ph-table');
+    if(tbody) tbody.innerHTML = '<tr><td colspan="10" class="empty-state">فشل تحميل البيانات</td></tr>';
+  });
+}
+
+function phApplyFilters(){ phPage=1; phLoadTable(); }
+function phResetFilters(){
+  ['ph-f-name','ph-f-pid','ph-f-start','ph-f-end'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  const st=document.getElementById('ph-f-status'); if(st) st.value='all';
+  phPage=1; phLoadTable();
+}
+function phPrevPage(){ if(phPage>1){phPage--; phLoadTable();} }
+function phNextPage(){ if(phPage<phTotalPages){phPage++; phLoadTable();} }
+
+function phShowDetails(id){
+  fetch(`/api/v1/siem/processes/${id}/details`).then(r=>r.json()).then(d=>{
+    if(d.error){ alert(d.error); return; }
+    const p = d.process;
+    const connRows = (d.connections||[]).map(c=>`
+      <tr><td class="mono">${escHtml(c.remote_ip)}</td><td class="mono">${c.remote_port}</td><td>${escHtml(c.protocol)}</td>
+      <td class="mono">${fmtTime(c.first_seen)}</td><td class="mono">${fmtTime(c.last_seen)}</td>
+      <td style="color:var(--accent-cyan)">${fmtBytes(c.bytes_sent)}</td><td style="color:var(--accent-green)">${fmtBytes(c.bytes_received)}</td></tr>`).join('');
+    document.getElementById('ph-modal-body').innerHTML = `
+      <table class="info-table" style="margin-bottom:16px">
+        <tr><td class="lbl">Process</td><td>${escHtml(p.process_name)} (PID ${p.pid})</td></tr>
+        <tr><td class="lbl">User</td><td>${escHtml(p.username)}</td></tr>
+        <tr><td class="lbl">Start / End</td><td class="mono">${fmtTime(p.start_time)} → ${fmtTime(p.end_time)}</td></tr>
+        <tr><td class="lbl">Duration</td><td>${fmtDuration(p.duration_seconds)}</td></tr>
+        <tr><td class="lbl">Peak CPU / RAM</td><td>${p.peak_cpu_percent}% / ${p.peak_memory_percent}%</td></tr>
+        <tr><td class="lbl">Unique IPs</td><td>${(d.unique_ips||[]).join(', ')||'—'}</td></tr>
+        <tr><td class="lbl">Ports</td><td>${(d.unique_ports||[]).join(', ')||'—'}</td></tr>
+        <tr><td class="lbl">Protocols</td><td>${(d.protocols||[]).join(', ')||'—'}</td></tr>
+      </table>
+      <div style="font-size:.9rem;font-weight:600;margin-bottom:8px">Connections (${(d.connections||[]).length})</div>
+      <div style="overflow-x:auto"><table class="data-table"><thead><tr><th>Remote IP</th><th>Port</th><th>Protocol</th><th>First Seen</th><th>Last Seen</th><th>Sent</th><th>Received</th></tr></thead>
+      <tbody>${connRows || '<tr><td colspan="7" class="empty-state">لا توجد اتصالات</td></tr>'}</tbody></table></div>
+      <div style="margin-top:14px;display:flex;gap:8px">
+        <a href="/export/processes/${id}?format=csv" class="action-btn" style="text-decoration:none">CSV</a>
+        <a href="/export/processes/${id}?format=xlsx" class="action-btn" style="text-decoration:none">XLSX</a>
+        <a href="/export/processes/${id}?format=json" class="action-btn" style="text-decoration:none">JSON</a>
+        <a href="/export/processes/${id}?format=pdf" class="action-btn" style="text-decoration:none">PDF</a>
+      </div>`;
+    document.getElementById('ph-modal').style.display='flex';
+  }).catch(()=>alert('فشل تحميل التفاصيل'));
+}
+function phCloseModal(){ document.getElementById('ph-modal').style.display='none'; }
+
+// ==================== FILE ACTIVITY PAGE ====================
+let faPage = 1;
+let faTotalPages = 1;
+
+function faBuildQuery(){
+  const params = new URLSearchParams();
+  params.set('page', faPage);
+  params.set('per_page', 25);
+  const op = document.getElementById('fa-f-op')?.value;
+  const proc = document.getElementById('fa-f-process')?.value.trim();
+  const pid = document.getElementById('fa-f-pid')?.value.trim();
+  const file = document.getElementById('fa-f-file')?.value.trim();
+  if(op) params.set('operation', op);
+  if(proc) params.set('process_name', proc);
+  if(pid) params.set('pid', pid);
+  if(file) params.set('file_name', file);
+  return params.toString();
+}
+
+function faLoadSummary(){
+  fetch('/api/v1/siem/files/summary').then(r=>r.json()).then(d=>{
+    set('fa-total', d.total_events ?? 0);
+    set('fa-reads', d.reads ?? 0);
+    set('fa-writes', d.writes ?? 0);
+    set('fa-creates', d.creates ?? 0);
+    set('fa-deletes', d.deletes ?? 0);
+    set('fa-renames', d.renames ?? 0);
+  }).catch(()=>{});
+}
+
+const FA_OP_COLORS = {read:'var(--accent-blue)',write:'var(--accent-green)',create:'var(--accent-cyan)',delete:'var(--accent-red)',rename:'var(--accent-yellow)'};
+
+function faLoadTable(){
+  fetch('/api/v1/siem/files/list?'+faBuildQuery()).then(r=>r.json()).then(d=>{
+    faTotalPages = d.pages || 1;
+    const tbody = document.getElementById('fa-table');
+    if(!tbody) return;
+    if(!d.items || d.items.length===0){
+      tbody.innerHTML = '<tr><td colspan="6" class="empty-state">لا توجد أحداث ملفات. تأكد من تفعيل FILE_MONITOR_PATHS في الإعدادات.</td></tr>';
+    } else {
+      tbody.innerHTML = d.items.map(f=>`
+        <tr style="cursor:pointer" onclick="faShowDetails(${f.id})">
+          <td class="mono">${fmtTime(f.timestamp)}</td>
+          <td>${escHtml(f.process_name)}</td>
+          <td class="mono">${f.pid}</td>
+          <td><span style="color:${FA_OP_COLORS[f.operation]||'var(--text-secondary)'};font-weight:600">${f.operation.toUpperCase()}</span></td>
+          <td class="mono" style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escHtml(f.file_path)}">${escHtml(f.file_path)}</td>
+          <td>${escHtml(f.user)}</td>
+        </tr>`).join('');
+    }
+    set('fa-page-info', `صفحة ${d.page} من ${d.pages} — إجمالي ${d.total}`);
+  }).catch(()=>{
+    const tbody = document.getElementById('fa-table');
+    if(tbody) tbody.innerHTML = '<tr><td colspan="6" class="empty-state">فشل تحميل البيانات</td></tr>';
+  });
+}
+
+function faApplyFilters(){ faPage=1; faLoadTable(); }
+function faResetFilters(){
+  ['fa-f-process','fa-f-pid','fa-f-file'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  const op=document.getElementById('fa-f-op'); if(op) op.value='';
+  faPage=1; faLoadTable();
+}
+function faPrevPage(){ if(faPage>1){faPage--; faLoadTable();} }
+function faNextPage(){ if(faPage<faTotalPages){faPage++; faLoadTable();} }
+
+function faShowDetails(id){
+  fetch(`/api/v1/siem/files/${id}/details`).then(r=>r.json()).then(d=>{
+    if(d.error){ alert(d.error); return; }
+    const ev = d.event;
+    const proc = d.related_process;
+    const netRows = (d.related_network||[]).map(n=>`
+      <tr><td class="mono">${escHtml(n.remote_ip)}</td><td class="mono">${n.remote_port}</td><td>${escHtml(n.protocol)}</td></tr>`).join('');
+    document.getElementById('fa-modal-body').innerHTML = `
+      <table class="info-table" style="margin-bottom:16px">
+        <tr><td class="lbl">Full Path</td><td class="mono" style="word-break:break-all">${escHtml(ev.file_path)}</td></tr>
+        <tr><td class="lbl">Operation</td><td style="color:${FA_OP_COLORS[ev.operation]||'var(--text-secondary)'};font-weight:600">${ev.operation.toUpperCase()}</td></tr>
+        <tr><td class="lbl">Timestamp</td><td class="mono">${fmtTime(ev.timestamp)}</td></tr>
+        <tr><td class="lbl">User</td><td>${escHtml(ev.user)}</td></tr>
+        <tr><td class="lbl">Size Before / After</td><td>${ev.file_size_before??'—'} / ${ev.file_size_after??'—'} bytes</td></tr>
+        <tr><td class="lbl">Hash Before</td><td class="mono" style="font-size:.78rem;word-break:break-all">${ev.hash_before||'—'}</td></tr>
+        <tr><td class="lbl">Hash After</td><td class="mono" style="font-size:.78rem;word-break:break-all">${ev.hash_after||'—'}</td></tr>
+        <tr><td class="lbl">Related Process</td><td>${proc ? escHtml(proc.process_name)+' (PID '+proc.pid+', '+(proc.is_active?'Active':'Finished')+')' : 'غير معروف (pid=0)'}</td></tr>
+      </table>
+      <div style="font-size:.9rem;font-weight:600;margin-bottom:8px">Related Network Activity (±5 min)</div>
+      <div style="overflow-x:auto"><table class="data-table"><thead><tr><th>Remote IP</th><th>Port</th><th>Protocol</th></tr></thead>
+      <tbody>${netRows || '<tr><td colspan="3" class="empty-state">لا يوجد نشاط شبكي مرتبط</td></tr>'}</tbody></table></div>`;
+    document.getElementById('fa-modal').style.display='flex';
+  }).catch(()=>alert('فشل تحميل التفاصيل'));
+}
+function faCloseModal(){ document.getElementById('fa-modal').style.display='none'; }
+
+// ==================== THREAD INSPECTOR PAGE ====================
+function tiLoadCards(){
+  fetch('/api/v1/siem/threads/inspector').then(r=>r.json()).then(list=>{
+    const container = document.getElementById('ti-cards');
+    if(!container) return;
+    container.innerHTML = list.map(t=>{
+      const statusColor = t.running ? 'var(--accent-green)' : 'var(--accent-red)';
+      const statusText = t.running ? 'Running' : 'Stopped';
+      const errColor = t.errors_count>0 ? 'var(--accent-red)' : 'var(--text-secondary)';
+      return `
+      <div class="card-glass">
+        <div class="card-title" style="justify-content:space-between">
+          <span><i class="bi bi-cpu"></i>${t.name}</span>
+          <span style="display:flex;align-items:center;gap:6px;font-size:.82rem;color:${statusColor}">
+            <span style="width:8px;height:8px;border-radius:50%;background:${statusColor}"></span>${statusText}
+          </span>
+        </div>
+        <table class="info-table" style="margin-top:8px">
+          <tr><td class="lbl">Running Time</td><td>${fmtDuration(t.running_time_seconds)}</td></tr>
+          <tr><td class="lbl">Last Activity</td><td>${t.last_activity_seconds_ago!==null ? t.last_activity_seconds_ago+'s ago' : '—'}</td></tr>
+          <tr><td class="lbl">Events Processed</td><td class="mono">${t.events_processed}</td></tr>
+          <tr><td class="lbl">Database Writes</td><td class="mono">${t.db_writes}</td></tr>
+          <tr><td class="lbl">Errors Count</td><td class="mono" style="color:${errColor}">${t.errors_count}</td></tr>
+          <tr><td class="lbl">Last Error</td><td style="font-size:.78rem;color:var(--text-muted)">${t.last_error ? escHtml(t.last_error.message) : '—'}</td></tr>
+        </table>
+      </div>`;
+    }).join('');
+  }).catch(()=>{
+    const c = document.getElementById('ti-cards');
+    if(c) c.innerHTML = '<div class="empty-state">فشل تحميل بيانات الـ Threads</div>';
+  });
+}
+
+// ==================== DASHBOARD WIDGETS ====================
+function loadDashboardWidgets(){
+  fetch('/api/v1/siem/dashboard/widgets').then(r=>r.json()).then(d=>{
+    const rp = document.getElementById('w-recent-processes');
+    if(rp){
+      rp.innerHTML = (d.recent_process_events||[]).length ? d.recent_process_events.map(p=>`
+        <div class="mac-row"><span>${escHtml(p.process_name)} <span class="mono" style="color:var(--text-muted)">PID ${p.pid}</span></span>
+        <span style="font-size:.78rem;color:${p.is_active?'var(--accent-green)':'var(--text-muted)'}">${p.is_active?'Active':'Finished'}</span></div>
+      `).join('') : '<div class="empty-state">لا توجد بيانات</div>';
+    }
+    const rf = document.getElementById('w-recent-files');
+    if(rf){
+      rf.innerHTML = (d.recent_file_events||[]).length ? d.recent_file_events.map(f=>`
+        <div class="mac-row"><span style="color:${FA_OP_COLORS?.[f.operation]||'var(--text-secondary)'}">${f.operation.toUpperCase()}</span>
+        <span class="mono" style="font-size:.78rem;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escHtml(f.file_path)}">${escHtml(f.file_path.split('/').pop())}</span></div>
+      `).join('') : '<div class="empty-state">لا توجد بيانات (فعّل FILE_MONITOR_PATHS)</div>';
+    }
+    const tn = document.getElementById('w-top-network');
+    if(tn){
+      tn.innerHTML = (d.top_network_processes||[]).length ? d.top_network_processes.map(p=>`
+        <div class="mac-row"><span>${escHtml(p.process_name)} <span class="mono" style="color:var(--text-muted)">PID ${p.pid}</span></span>
+        <span class="mono" style="font-size:.8rem">${fmtBytes((p.total_bytes_sent||0)+(p.total_bytes_received||0))}</span></div>
+      `).join('') : '<div class="empty-state">لا توجد بيانات</div>';
+    }
+    const af = document.getElementById('w-active-files');
+    if(af){
+      af.innerHTML = (d.most_active_files||[]).length ? d.most_active_files.map(f=>`
+        <div class="mac-row"><span class="mono" style="font-size:.82rem;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escHtml(f.file_path)}">${escHtml(f.file_path.split('/').pop())}</span>
+        <span style="font-size:.8rem;color:var(--accent-yellow)">${f.event_count} events</span></div>
+      `).join('') : '<div class="empty-state">لا توجد بيانات</div>';
+    }
+    const stats = d.database_stats || {};
+    set('w-db-processes', stats.process_records ?? '—');
+    set('w-db-files', stats.file_events ?? '—');
+    set('w-db-connections', stats.network_connections ?? '—');
+    set('w-db-size', fmtBytes(stats.database_size_bytes));
+  }).catch(()=>{});
+}
+</script>
+
+</body>
+</html>
