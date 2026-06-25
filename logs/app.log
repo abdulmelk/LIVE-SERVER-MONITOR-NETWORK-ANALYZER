@@ -4522,3 +4522,502 @@
 [2026-06-23 10:54:28] INFO [Thread-5 (process_request_thread)] app.services.shared_state: [system] (SocketIO) 🔌 عميل قطع الاتصال
 [2026-06-23 10:54:28] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: taskhostw.exe (PID: 8304) — المدة: 5s
 [2026-06-23 10:54:28] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: sqlservr.exe (PID: 11028) — المدة: 5s
+[2026-06-24 01:21:13] INFO [MainThread] app: Startup validation: all 8 required tables present
+[2026-06-24 01:21:13] INFO [MainThread] app.services.socketio_events: WebSocket broadcaster started
+[2026-06-24 01:21:42] INFO [MetricsThread] app.services.shared_state: [thread] (MetricsThread) 🟢 MetricsThread بدأ العمل
+[2026-06-24 01:21:42] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: metrics
+[2026-06-24 01:21:42] INFO [NetworkThread] app.services.shared_state: [thread] (NetworkThread) 🌐 NetworkThread بدأ العمل
+[2026-06-24 01:21:42] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: network
+[2026-06-24 01:21:42] INFO [ProcessThread] app.services.shared_state: [thread] (ProcessThread) ⚙️ ProcessThread بدأ العمل (مع بيانات شبكة حقيقية)
+[2026-06-24 01:21:42] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: process
+[2026-06-24 01:21:42] INFO [ProcessThread] app.services.process_thread: ProcessThread started with real network data
+[2026-06-24 01:21:42] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: security
+[2026-06-24 01:21:42] INFO [SecurityThread] app.services.shared_state: [thread] (SecurityThread) 🛡️ SecurityThread بدأ العمل
+[2026-06-24 01:21:42] INFO [SimulationThread] app.services.shared_state: [thread] (SimulationThread) 🧪 SimulationThread بدأ العمل
+[2026-06-24 01:21:42] INFO [SecurityThread] app.services.security_thread: SecurityThread started
+[2026-06-24 01:21:42] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: simulation
+[2026-06-24 01:21:42] INFO [ProcessHistoryThread] app.services.shared_state: [thread] (ProcessHistoryThread) 📋 ProcessHistoryThread بدأ العمل
+[2026-06-24 01:21:42] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: process_history
+[2026-06-24 01:21:42] INFO [ProcessHistoryThread] app.services.process_history_thread: ProcessHistoryThread started
+[2026-06-24 01:21:42] INFO [FileMonitorThread] app.services.shared_state: [thread] (FileMonitorThread) 📁 FileMonitorThread بدأ العمل — يراقب 1 مسار
+[2026-06-24 01:21:42] INFO [FileMonitorThread] app.services.file_monitor_thread: FileMonitorThread started, watching: ['C:\\Users\\A\\Desktop\\LIVE SERVER MONITOR & NETWORK ANALYZER\\watched']
+[2026-06-24 01:21:42] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: file_monitor
+[2026-06-24 01:21:43] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: All threads started
+[2026-06-24 01:21:43] INFO [FileMonitorThread] app.services.shared_state: [system] (FileMonitorThread) 📁 اللقطة الأساسية: 0 ملف
+[2026-06-24 01:21:43] INFO [Thread-6 (process_request_thread)] app.services.socketio_events: Client connected
+[2026-06-24 01:21:43] INFO [Thread-6 (process_request_thread)] app.services.shared_state: [system] (SocketIO) 🔌 عميل جديد اتصل بـ WebSocket
+[2026-06-24 01:21:50] INFO [Thread-6 (process_request_thread)] app.services.socketio_events: Client disconnected
+[2026-06-24 01:21:50] INFO [Thread-6 (process_request_thread)] app.services.shared_state: [system] (SocketIO) 🔌 عميل قطع الاتصال
+[2026-06-24 01:30:29] INFO [MainThread] app: Startup validation: all 8 required tables present
+[2026-06-24 01:30:29] INFO [MainThread] app.services.socketio_events: WebSocket broadcaster started
+[2026-06-24 01:30:33] INFO [MetricsThread] app.services.shared_state: [thread] (MetricsThread) 🟢 MetricsThread بدأ العمل
+[2026-06-24 01:30:33] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: metrics
+[2026-06-24 01:30:33] INFO [NetworkThread] app.services.shared_state: [thread] (NetworkThread) 🌐 NetworkThread بدأ العمل
+[2026-06-24 01:30:33] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: network
+[2026-06-24 01:30:34] INFO [ProcessThread] app.services.shared_state: [thread] (ProcessThread) ⚙️ ProcessThread بدأ العمل (مع بيانات شبكة حقيقية)
+[2026-06-24 01:30:34] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: process
+[2026-06-24 01:30:34] INFO [ProcessThread] app.services.process_thread: ProcessThread started with real network data
+[2026-06-24 01:30:34] INFO [SecurityThread] app.services.shared_state: [thread] (SecurityThread) 🛡️ SecurityThread بدأ العمل
+[2026-06-24 01:30:34] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: security
+[2026-06-24 01:30:34] INFO [SecurityThread] app.services.security_thread: SecurityThread started
+[2026-06-24 01:30:34] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: simulation
+[2026-06-24 01:30:34] INFO [SimulationThread] app.services.shared_state: [thread] (SimulationThread) 🧪 SimulationThread بدأ العمل
+[2026-06-24 01:30:34] INFO [ProcessHistoryThread] app.services.shared_state: [thread] (ProcessHistoryThread) 📋 ProcessHistoryThread بدأ العمل
+[2026-06-24 01:30:34] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: process_history
+[2026-06-24 01:30:34] INFO [ProcessHistoryThread] app.services.process_history_thread: ProcessHistoryThread started
+[2026-06-24 01:30:34] INFO [FileMonitorThread] app.services.shared_state: [thread] (FileMonitorThread) 📁 FileMonitorThread بدأ العمل — يراقب 1 مسار
+[2026-06-24 01:30:34] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: file_monitor
+[2026-06-24 01:30:34] INFO [FileMonitorThread] app.services.file_monitor_thread: FileMonitorThread started, watching: ['C:\\Users\\A\\Desktop\\LIVE_SERVER_MONITOR_AND_NETWORK_ANALYZER\\watched']
+[2026-06-24 01:30:34] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: All threads started
+[2026-06-24 01:30:34] INFO [FileMonitorThread] app.services.shared_state: [system] (FileMonitorThread) 📁 اللقطة الأساسية: 0 ملف
+[2026-06-24 01:30:35] INFO [Thread-4 (process_request_thread)] app.services.socketio_events: Client connected
+[2026-06-24 01:30:35] INFO [Thread-4 (process_request_thread)] app.services.shared_state: [system] (SocketIO) 🔌 عميل جديد اتصل بـ WebSocket
+[2026-06-24 01:32:09] INFO [MainThread] app: Startup validation: all 8 required tables present
+[2026-06-24 01:32:09] INFO [MainThread] app.services.socketio_events: WebSocket broadcaster started
+[2026-06-24 01:32:25] INFO [MetricsThread] app.services.shared_state: [thread] (MetricsThread) 🟢 MetricsThread بدأ العمل
+[2026-06-24 01:32:25] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: metrics
+[2026-06-24 01:32:25] INFO [NetworkThread] app.services.shared_state: [thread] (NetworkThread) 🌐 NetworkThread بدأ العمل
+[2026-06-24 01:32:25] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: network
+[2026-06-24 01:32:25] INFO [ProcessThread] app.services.shared_state: [thread] (ProcessThread) ⚙️ ProcessThread بدأ العمل (مع بيانات شبكة حقيقية)
+[2026-06-24 01:32:25] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: process
+[2026-06-24 01:32:25] INFO [ProcessThread] app.services.process_thread: ProcessThread started with real network data
+[2026-06-24 01:32:25] INFO [SecurityThread] app.services.shared_state: [thread] (SecurityThread) 🛡️ SecurityThread بدأ العمل
+[2026-06-24 01:32:25] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: security
+[2026-06-24 01:32:26] INFO [SecurityThread] app.services.security_thread: SecurityThread started
+[2026-06-24 01:32:26] INFO [SimulationThread] app.services.shared_state: [thread] (SimulationThread) 🧪 SimulationThread بدأ العمل
+[2026-06-24 01:32:26] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: simulation
+[2026-06-24 01:32:26] INFO [ProcessHistoryThread] app.services.shared_state: [thread] (ProcessHistoryThread) 📋 ProcessHistoryThread بدأ العمل
+[2026-06-24 01:32:26] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: process_history
+[2026-06-24 01:32:26] INFO [ProcessHistoryThread] app.services.process_history_thread: ProcessHistoryThread started
+[2026-06-24 01:32:26] INFO [FileMonitorThread] app.services.shared_state: [thread] (FileMonitorThread) 📁 FileMonitorThread بدأ العمل — يراقب 1 مسار
+[2026-06-24 01:32:26] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: file_monitor
+[2026-06-24 01:32:26] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: All threads started
+[2026-06-24 01:32:26] INFO [FileMonitorThread] app.services.file_monitor_thread: FileMonitorThread started, watching: ['C:\\Users\\A\\Desktop\\LIVE_SERVER_MONITOR_AND_NETWORK_ANALYZER\\watched']
+[2026-06-24 01:32:26] INFO [FileMonitorThread] app.services.shared_state: [system] (FileMonitorThread) 📁 اللقطة الأساسية: 0 ملف
+[2026-06-24 01:32:29] INFO [Thread-5 (process_request_thread)] app.services.socketio_events: Client connected
+[2026-06-24 01:32:29] INFO [Thread-5 (process_request_thread)] app.services.shared_state: [system] (SocketIO) 🔌 عميل جديد اتصل بـ WebSocket
+[2026-06-24 01:32:38] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: atieclxx.exe (PID: 8200) — المدة: 5s
+[2026-06-24 01:32:38] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: identity_helper.exe (PID: 2036) — المدة: 5s
+[2026-06-24 01:32:38] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: DataExchangeHost.exe (PID: 12456) — المدة: 5s
+[2026-06-24 01:32:43] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: dllhost.exe (PID: 9784) — المدة: 5s
+[2026-06-24 01:32:43] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: ProtonVPNService.exe (PID: 13912) — المدة: 5s
+[2026-06-24 01:32:43] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: AMDRSSrcExt.exe (PID: 15156) — المدة: 10s
+[2026-06-24 01:32:49] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: sqlservr.exe (PID: 10072) — المدة: 15s
+[2026-06-24 01:32:49] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: SearchIndexer.exe (PID: 13724) — المدة: 10s
+[2026-06-24 01:32:49] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedge.exe (PID: 10084) — المدة: 15s
+[2026-06-24 01:32:54] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: atieclxx.exe (PID: 8200) — المدة: 5s
+[2026-06-24 01:32:54] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: RadeonSoftware.exe (PID: 7960) — المدة: 5s
+[2026-06-24 01:32:54] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: ProtonVPNService.exe (PID: 13912) — المدة: 5s
+[2026-06-24 01:32:55] INFO [MetricsThread] app.services.shared_state: [system] (MetricsThread) 📊 CPU: 3.4% | RAM: 39.7% | Disk: 66.7%
+[2026-06-24 01:32:59] INFO [NetworkThread] app.services.shared_state: [network] (NetworkThread) 🌐 اتصالات نشطة: 140 | IPs مميزة: 10
+[2026-06-24 01:32:59] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 7804) — المدة: 15s
+[2026-06-24 01:32:59] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: ProtonVPN.Client.exe (PID: 9804) — المدة: 25s
+[2026-06-24 01:32:59] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: SearchHost.exe (PID: 7816) — المدة: 5s
+[2026-06-24 01:33:05] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: WmiPrvSE.exe (PID: 15816) — المدة: 10s
+[2026-06-24 01:33:05] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: sqlceip.exe (PID: 13556) — المدة: 5s
+[2026-06-24 01:33:10] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: atieclxx.exe (PID: 8200) — المدة: 10s
+[2026-06-24 01:33:10] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedge.exe (PID: 10084) — المدة: 16s
+[2026-06-24 01:33:10] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: claude.exe (PID: 12012) — المدة: 36s
+[2026-06-24 01:33:10] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: AMDRSServ.exe (PID: 9160) — المدة: 10s
+[2026-06-24 01:33:15] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: WindowsTerminal.exe (PID: 7796) — المدة: 31s
+[2026-06-24 01:33:15] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 7804) — المدة: 10s
+[2026-06-24 01:33:15] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: ProtonVPN.Client.exe (PID: 9804) — المدة: 10s
+[2026-06-24 01:33:15] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: RadeonSoftware.exe (PID: 7960) — المدة: 5s
+[2026-06-24 01:33:21] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedge.exe (PID: 10084) — المدة: 5s
+[2026-06-24 01:33:21] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: atieclxx.exe (PID: 8200) — المدة: 5s
+[2026-06-24 01:33:21] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: WmiPrvSE.exe (PID: 15816) — المدة: 10s
+[2026-06-24 01:33:21] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 7600) — المدة: 47s
+[2026-06-24 01:33:21] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: ProtonVPNService.exe (PID: 13912) — المدة: 5s
+[2026-06-24 01:33:26] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: sqlservr.exe (PID: 10072) — المدة: 5s
+[2026-06-24 01:33:26] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: sqlceip.exe (PID: 13556) — المدة: 5s
+[2026-06-24 01:33:26] INFO [MetricsThread] app.services.shared_state: [system] (MetricsThread) 📊 CPU: 5.0% | RAM: 40.6% | Disk: 66.7%
+[2026-06-24 01:33:26] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedge.exe (PID: 9300) — المدة: 16s
+[2026-06-24 01:33:26] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: AMDRSSrcExt.exe (PID: 15156) — المدة: 5s
+[2026-06-24 01:33:26] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 تتبع العمليات: 150 عملية نشطة في السجل
+[2026-06-24 01:33:31] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 7600) — المدة: 5s
+[2026-06-24 01:33:31] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: CrossDeviceResume.exe (PID: 7580) — المدة: 58s
+[2026-06-24 01:33:31] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 15764) — المدة: 5s
+[2026-06-24 01:33:31] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: WmiPrvSE.exe (PID: 15816) — المدة: 5s
+[2026-06-24 01:33:35] INFO [NetworkThread] app.services.shared_state: [network] (NetworkThread) 🌐 اتصالات نشطة: 131 | IPs مميزة: 10
+[2026-06-24 01:33:37] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: WindowsTerminal.exe (PID: 7796) — المدة: 16s
+[2026-06-24 01:33:37] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: RuntimeBroker.exe (PID: 7332) — المدة: 63s
+[2026-06-24 01:33:37] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedge.exe (PID: 9300) — المدة: 5s
+[2026-06-24 01:33:37] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 7552) — المدة: 63s
+[2026-06-24 01:33:41] INFO [Thread-5 (process_request_thread)] app.services.socketio_events: Client disconnected
+[2026-06-24 01:33:41] INFO [Thread-5 (process_request_thread)] app.services.shared_state: [system] (SocketIO) 🔌 عميل قطع الاتصال
+[2026-06-24 01:33:42] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: AMDRSServ.exe (PID: 9160) — المدة: 10s
+[2026-06-24 01:33:42] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 15764) — المدة: 5s
+[2026-06-24 01:33:42] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: AMDRSSrcExt.exe (PID: 15156) — المدة: 10s
+[2026-06-24 01:33:42] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: WmiPrvSE.exe (PID: 15816) — المدة: 5s
+[2026-06-24 01:33:48] INFO [MainThread] app: Startup validation: all 8 required tables present
+[2026-06-24 01:33:48] INFO [MainThread] app.services.socketio_events: WebSocket broadcaster started
+[2026-06-24 01:33:52] INFO [MetricsThread] app.services.shared_state: [thread] (MetricsThread) 🟢 MetricsThread بدأ العمل
+[2026-06-24 01:33:52] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: metrics
+[2026-06-24 01:33:52] INFO [NetworkThread] app.services.shared_state: [thread] (NetworkThread) 🌐 NetworkThread بدأ العمل
+[2026-06-24 01:33:52] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: network
+[2026-06-24 01:33:53] INFO [ProcessThread] app.services.shared_state: [thread] (ProcessThread) ⚙️ ProcessThread بدأ العمل (مع بيانات شبكة حقيقية)
+[2026-06-24 01:33:53] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: process
+[2026-06-24 01:33:53] INFO [ProcessThread] app.services.process_thread: ProcessThread started with real network data
+[2026-06-24 01:33:53] INFO [SecurityThread] app.services.shared_state: [thread] (SecurityThread) 🛡️ SecurityThread بدأ العمل
+[2026-06-24 01:33:53] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: security
+[2026-06-24 01:33:53] INFO [SecurityThread] app.services.security_thread: SecurityThread started
+[2026-06-24 01:33:53] INFO [SimulationThread] app.services.shared_state: [thread] (SimulationThread) 🧪 SimulationThread بدأ العمل
+[2026-06-24 01:33:53] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: simulation
+[2026-06-24 01:33:53] INFO [ProcessHistoryThread] app.services.shared_state: [thread] (ProcessHistoryThread) 📋 ProcessHistoryThread بدأ العمل
+[2026-06-24 01:33:53] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: process_history
+[2026-06-24 01:33:53] INFO [ProcessHistoryThread] app.services.process_history_thread: ProcessHistoryThread started
+[2026-06-24 01:33:53] INFO [FileMonitorThread] app.services.shared_state: [thread] (FileMonitorThread) 📁 FileMonitorThread بدأ العمل — يراقب 1 مسار
+[2026-06-24 01:33:53] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: file_monitor
+[2026-06-24 01:33:53] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: All threads started
+[2026-06-24 01:33:53] INFO [FileMonitorThread] app.services.file_monitor_thread: FileMonitorThread started, watching: ['C:\\Users\\A\\Desktop\\LIVE_SERVER_MONITOR_AND_NETWORK_ANALYZER\\watched']
+[2026-06-24 01:33:53] INFO [FileMonitorThread] app.services.shared_state: [system] (FileMonitorThread) 📁 اللقطة الأساسية: 0 ملف
+[2026-06-24 01:33:54] INFO [Thread-4 (process_request_thread)] app.services.socketio_events: Client connected
+[2026-06-24 01:33:54] INFO [Thread-4 (process_request_thread)] app.services.shared_state: [system] (SocketIO) 🔌 عميل جديد اتصل بـ WebSocket
+[2026-06-24 01:34:06] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: WindowsTerminal.exe (PID: 10592) — المدة: 5s
+[2026-06-24 01:34:06] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: WmiPrvSE.exe (PID: 15816) — المدة: 5s
+[2026-06-24 01:34:06] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 6348) — المدة: 5s
+[2026-06-24 01:34:06] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 7600) — المدة: 5s
+[2026-06-24 01:34:06] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: ProtonVPNService.exe (PID: 13912) — المدة: 5s
+[2026-06-24 01:34:11] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: atieclxx.exe (PID: 8200) — المدة: 5s
+[2026-06-24 01:34:11] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: ProtonVPN.Client.exe (PID: 9804) — المدة: 10s
+[2026-06-24 01:34:11] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 12728) — المدة: 5s
+[2026-06-24 01:34:17] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: cowork-svc.exe (PID: 7256) — المدة: 10s
+[2026-06-24 01:34:17] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: dllhost.exe (PID: 7564) — المدة: 5s
+[2026-06-24 01:34:17] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: SearchIndexer.exe (PID: 13724) — المدة: 15s
+[2026-06-24 01:34:17] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: WindowsTerminal.exe (PID: 10592) — المدة: 5s
+[2026-06-24 01:34:22] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: RadeonSoftware.exe (PID: 7960) — المدة: 6s
+[2026-06-24 01:34:22] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: sqlservr.exe (PID: 10072) — المدة: 6s
+[2026-06-24 01:34:22] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 12728) — المدة: 6s
+[2026-06-24 01:34:23] INFO [MetricsThread] app.services.shared_state: [system] (MetricsThread) 📊 CPU: 7.1% | RAM: 43.1% | Disk: 66.7%
+[2026-06-24 01:34:27] INFO [NetworkThread] app.services.shared_state: [network] (NetworkThread) 🌐 اتصالات نشطة: 132 | IPs مميزة: 10
+[2026-06-24 01:34:27] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedge.exe (PID: 14192) — المدة: 27s
+[2026-06-24 01:34:27] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedge.exe (PID: 16340) — المدة: 21s
+[2026-06-24 01:34:27] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedge.exe (PID: 8388) — المدة: 27s
+[2026-06-24 01:34:27] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: WmiPrvSE.exe (PID: 15816) — المدة: 16s
+[2026-06-24 01:34:34] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 7320) — المدة: 5s
+[2026-06-24 01:34:34] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: RadeonSoftware.exe (PID: 7960) — المدة: 5s
+[2026-06-24 01:34:34] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: RuntimeBroker.exe (PID: 7332) — المدة: 5s
+[2026-06-24 01:34:39] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedge.exe (PID: 8388) — المدة: 6s
+[2026-06-24 01:34:39] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 7268) — المدة: 16s
+[2026-06-24 01:34:39] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 1416) — المدة: 33s
+[2026-06-24 01:34:39] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: WmiPrvSE.exe (PID: 15816) — المدة: 6s
+[2026-06-24 01:34:39] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: cowork-svc.exe (PID: 7256) — المدة: 16s
+[2026-06-24 01:34:39] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 7288) — المدة: 11s
+[2026-06-24 01:34:44] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 11016) — المدة: 5s
+[2026-06-24 01:34:44] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: sqlservr.exe (PID: 10072) — المدة: 5s
+[2026-06-24 01:34:44] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 12728) — المدة: 11s
+[2026-06-24 01:34:49] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: WindowsTerminal.exe (PID: 10592) — المدة: 10s
+[2026-06-24 01:34:49] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: SearchIndexer.exe (PID: 13724) — المدة: 10s
+[2026-06-24 01:34:49] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 15764) — المدة: 5s
+[2026-06-24 01:34:49] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 7600) — المدة: 10s
+[2026-06-24 01:34:54] INFO [MetricsThread] app.services.shared_state: [system] (MetricsThread) 📊 CPU: 7.8% | RAM: 42.8% | Disk: 66.7%
+[2026-06-24 01:34:55] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: atieclxx.exe (PID: 8200) — المدة: 38s
+[2026-06-24 01:34:55] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: RadeonSoftware.exe (PID: 7960) — المدة: 5s
+[2026-06-24 01:34:55] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: AMDRSSrcExt.exe (PID: 15156) — المدة: 5s
+[2026-06-24 01:34:55] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: WmiPrvSE.exe (PID: 15816) — المدة: 10s
+[2026-06-24 01:34:55] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 تتبع العمليات: 150 عملية نشطة في السجل
+[2026-06-24 01:35:00] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 7136) — المدة: 59s
+[2026-06-24 01:35:00] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedge.exe (PID: 8388) — المدة: 5s
+[2026-06-24 01:35:00] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 7268) — المدة: 5s
+[2026-06-24 01:35:00] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: WmiPrvSE.exe (PID: 7048) — المدة: 59s
+[2026-06-24 01:35:00] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedgewebview2.exe (PID: 7080) — المدة: 59s
+[2026-06-24 01:35:00] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 7600) — المدة: 5s
+[2026-06-24 01:35:00] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedge.exe (PID: 7092) — المدة: 59s
+[2026-06-24 01:35:00] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: cowork-svc.exe (PID: 7256) — المدة: 5s
+[2026-06-24 01:35:00] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: conhost.exe (PID: 7068) — المدة: 59s
+[2026-06-24 01:35:04] INFO [NetworkThread] app.services.shared_state: [network] (NetworkThread) 🌐 اتصالات نشطة: 136 | IPs مميزة: 10
+[2026-06-24 01:35:05] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: updater.exe (PID: 6048) — المدة: 5s
+[2026-06-24 01:35:05] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: claude.exe (PID: 9188) — المدة: 5s
+[2026-06-24 01:35:05] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: ProtonVPN.Client.exe (PID: 9804) — المدة: 43s
+[2026-06-24 01:35:05] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedge.exe (PID: 14192) — المدة: 21s
+[2026-06-24 01:35:05] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: sqlservr.exe (PID: 10072) — المدة: 16s
+[2026-06-24 01:35:06] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedge.exe (PID: 16340) — المدة: 16s
+[2026-06-24 01:35:06] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: RadeonSoftware.exe (PID: 7960) — المدة: 5s
+[2026-06-24 01:35:06] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: SearchIndexer.exe (PID: 13724) — المدة: 5s
+[2026-06-24 01:35:08] INFO [Thread-4 (process_request_thread)] app.services.socketio_events: Client disconnected
+[2026-06-24 01:35:08] INFO [Thread-4 (process_request_thread)] app.services.shared_state: [system] (SocketIO) 🔌 عميل قطع الاتصال
+[2026-06-24 12:13:12] INFO [MainThread] app: Startup validation: all 8 required tables present
+[2026-06-24 12:13:12] INFO [MainThread] app.services.socketio_events: WebSocket broadcaster started
+[2026-06-24 12:13:15] INFO [MetricsThread] app.services.shared_state: [thread] (MetricsThread) 🟢 MetricsThread بدأ العمل
+[2026-06-24 12:13:15] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: metrics
+[2026-06-24 12:13:15] INFO [NetworkThread] app.services.shared_state: [thread] (NetworkThread) 🌐 NetworkThread بدأ العمل
+[2026-06-24 12:13:15] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: network
+[2026-06-24 12:13:17] INFO [ProcessThread] app.services.shared_state: [thread] (ProcessThread) ⚙️ ProcessThread بدأ العمل (مع بيانات شبكة حقيقية)
+[2026-06-24 12:13:17] INFO [ProcessThread] app.services.process_thread: ProcessThread started with real network data
+[2026-06-24 12:13:17] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: process
+[2026-06-24 12:13:17] INFO [SecurityThread] app.services.shared_state: [thread] (SecurityThread) 🛡️ SecurityThread بدأ العمل
+[2026-06-24 12:13:17] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: security
+[2026-06-24 12:13:17] INFO [SecurityThread] app.services.security_thread: SecurityThread started
+[2026-06-24 12:13:17] INFO [SimulationThread] app.services.shared_state: [thread] (SimulationThread) 🧪 SimulationThread بدأ العمل
+[2026-06-24 12:13:17] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: simulation
+[2026-06-24 12:13:17] INFO [ProcessHistoryThread] app.services.shared_state: [thread] (ProcessHistoryThread) 📋 ProcessHistoryThread بدأ العمل
+[2026-06-24 12:13:17] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: process_history
+[2026-06-24 12:13:17] INFO [ProcessHistoryThread] app.services.process_history_thread: ProcessHistoryThread started
+[2026-06-24 12:13:17] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: Started thread: file_monitor
+[2026-06-24 12:13:17] INFO [FileMonitorThread] app.services.shared_state: [thread] (FileMonitorThread) 📁 FileMonitorThread بدأ العمل — يراقب 1 مسار
+[2026-06-24 12:13:17] INFO [Thread-2 (process_request_thread)] app.services.thread_manager: All threads started
+[2026-06-24 12:13:17] INFO [FileMonitorThread] app.services.file_monitor_thread: FileMonitorThread started, watching: ['C:\\Users\\A\\Desktop\\LIVE_SERVER_MONITOR_AND_NETWORK_ANALYZER\\watched']
+[2026-06-24 12:13:17] INFO [FileMonitorThread] app.services.shared_state: [system] (FileMonitorThread) 📁 اللقطة الأساسية: 0 ملف
+[2026-06-24 12:13:18] INFO [Thread-4 (process_request_thread)] app.services.socketio_events: Client connected
+[2026-06-24 12:13:18] INFO [Thread-4 (process_request_thread)] app.services.shared_state: [system] (SocketIO) 🔌 عميل جديد اتصل بـ WebSocket
+[2026-06-24 12:13:34] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 8928) — المدة: 5s
+[2026-06-24 12:13:34] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: BridgeCommunication.exe (PID: 8780) — المدة: 5s
+[2026-06-24 12:13:34] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: CrossDeviceResume.exe (PID: 9076) — المدة: 5s
+[2026-06-24 12:13:34] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 9112) — المدة: 5s
+[2026-06-24 12:13:34] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 8984) — المدة: 5s
+[2026-06-24 12:13:34] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 9692) — المدة: 5s
+[2026-06-24 12:13:34] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 9340) — المدة: 5s
+[2026-06-24 12:13:34] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: dllhost.exe (PID: 8732) — المدة: 5s
+[2026-06-24 12:13:39] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: CrossDeviceService.exe (PID: 9280) — المدة: 14s
+[2026-06-24 12:13:39] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: Widgets.exe (PID: 9920) — المدة: 9s
+[2026-06-24 12:13:39] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: ShellHost.exe (PID: 8612) — المدة: 14s
+[2026-06-24 12:13:39] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: dllhost.exe (PID: 5772) — المدة: 9s
+[2026-06-24 12:13:39] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: RtkAudUService64.exe (PID: 8656) — المدة: 14s
+[2026-06-24 12:13:39] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedgewebview2.exe (PID: 11028) — المدة: 9s
+[2026-06-24 12:13:39] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 9660) — المدة: 14s
+[2026-06-24 12:13:44] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: cmd.exe (PID: 8480) — المدة: 19s
+[2026-06-24 12:13:44] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 8544) — المدة: 19s
+[2026-06-24 12:13:44] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedgewebview2.exe (PID: 11312) — المدة: 14s
+[2026-06-24 12:13:44] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedgewebview2.exe (PID: 13584) — المدة: 5s
+[2026-06-24 12:13:44] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedgewebview2.exe (PID: 14136) — المدة: 5s
+[2026-06-24 12:13:47] INFO [MetricsThread] app.services.shared_state: [system] (MetricsThread) 📊 CPU: 8.5% | RAM: 33.1% | Disk: 66.4%
+[2026-06-24 12:13:49] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedgewebview2.exe (PID: 10248) — المدة: 5s
+[2026-06-24 12:13:50] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: RuntimeBroker.exe (PID: 13876) — المدة: 5s
+[2026-06-24 12:13:50] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: TextInputHost.exe (PID: 12472) — المدة: 5s
+[2026-06-24 12:13:50] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: backgroundTaskHost.exe (PID: 13892) — المدة: 5s
+[2026-06-24 12:13:55] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 2840) — المدة: 30s
+[2026-06-24 12:13:55] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 12684) — المدة: 5s
+[2026-06-24 12:13:55] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 8544) — المدة: 5s
+[2026-06-24 12:13:56] INFO [NetworkThread] app.services.shared_state: [network] (NetworkThread) 🌐 اتصالات نشطة: 92 | IPs مميزة: 10
+[2026-06-24 12:14:02] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: wenativehost.exe (PID: 13448) — المدة: 5s
+[2026-06-24 12:14:02] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: cmd.exe (PID: 8480) — المدة: 10s
+[2026-06-24 12:14:02] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: ShellHost.exe (PID: 8612) — المدة: 5s
+[2026-06-24 12:14:02] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 9660) — المدة: 10s
+[2026-06-24 12:14:07] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedgewebview2.exe (PID: 14168) — المدة: 6s
+[2026-06-24 12:14:07] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedgewebview2.exe (PID: 11028) — المدة: 12s
+[2026-06-24 12:14:07] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: TrustedInstaller.exe (PID: 12668) — المدة: 6s
+[2026-06-24 12:14:07] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 10184) — المدة: 6s
+[2026-06-24 12:14:12] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedgewebview2.exe (PID: 14136) — المدة: 12s
+[2026-06-24 12:14:12] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 8544) — المدة: 5s
+[2026-06-24 12:14:17] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedgewebview2.exe (PID: 10248) — المدة: 5s
+[2026-06-24 12:14:17] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: ShellHost.exe (PID: 8612) — المدة: 10s
+[2026-06-24 12:14:17] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 7420) — المدة: 52s
+[2026-06-24 12:14:18] INFO [MetricsThread] app.services.shared_state: [system] (MetricsThread) 📊 CPU: 5.3% | RAM: 33.3% | Disk: 66.4%
+[2026-06-24 12:14:23] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: wenativehost.exe (PID: 13448) — المدة: 15s
+[2026-06-24 12:14:23] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 1932) — المدة: 58s
+[2026-06-24 12:14:23] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 2540) — المدة: 58s
+[2026-06-24 12:14:23] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 13488) — المدة: 58s
+[2026-06-24 12:14:23] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedgewebview2.exe (PID: 14136) — المدة: 5s
+[2026-06-24 12:14:23] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedgewebview2.exe (PID: 11700) — المدة: 5s
+[2026-06-24 12:14:23] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: WmiPrvSE.exe (PID: 13368) — المدة: 38s
+[2026-06-24 12:14:23] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 تتبع العمليات: 150 عملية نشطة في السجل
+[2026-06-24 12:14:28] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: cmd.exe (PID: 8480) — المدة: 21s
+[2026-06-24 12:14:28] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 8544) — المدة: 10s
+[2026-06-24 12:14:28] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: ShellHost.exe (PID: 8612) — المدة: 5s
+[2026-06-24 12:14:28] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: MicrosoftEdgeUpdate.exe (PID: 8164) — المدة: 63s
+[2026-06-24 12:14:28] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 8300) — المدة: 63s
+[2026-06-24 12:14:28] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: updater.exe (PID: 4084) — المدة: 5s
+[2026-06-24 12:14:28] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: conhost.exe (PID: 8444) — المدة: 63s
+[2026-06-24 12:14:33] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: backgroundTaskHost.exe (PID: 3296) — المدة: 54s
+[2026-06-24 12:14:33] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: RadeonSoftware.exe (PID: 11784) — المدة: 5s
+[2026-06-24 12:14:33] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: wenativehost.exe (PID: 13448) — المدة: 5s
+[2026-06-24 12:14:33] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedgewebview2.exe (PID: 11312) — المدة: 10s
+[2026-06-24 12:14:33] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 14640) — المدة: 5s
+[2026-06-24 12:14:33] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedgewebview2.exe (PID: 11284) — المدة: 5s
+[2026-06-24 12:14:33] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedgewebview2.exe (PID: 11028) — المدة: 10s
+[2026-06-24 12:14:33] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedgewebview2.exe (PID: 14168) — المدة: 5s
+[2026-06-24 12:14:33] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: backgroundTaskHost.exe (PID: 4476) — المدة: 54s
+[2026-06-24 12:14:36] INFO [NetworkThread] app.services.shared_state: [network] (NetworkThread) 🌐 اتصالات نشطة: 89 | IPs مميزة: 10
+[2026-06-24 12:14:38] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: backgroundTaskHost.exe (PID: 7744) — المدة: 59s
+[2026-06-24 12:14:38] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: updater.exe (PID: 8716) — المدة: 5s
+[2026-06-24 12:14:38] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: updater.exe (PID: 4652) — المدة: 15s
+[2026-06-24 12:14:38] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: backgroundTaskHost.exe (PID: 2996) — المدة: 59s
+[2026-06-24 12:14:38] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 8380) — المدة: 5s
+[2026-06-24 12:14:38] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: SearchHost.exe (PID: 9756) — المدة: 5s
+[2026-06-24 12:14:45] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: sqlservr.exe (PID: 14712) — المدة: 10s
+[2026-06-24 12:14:45] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: updater.exe (PID: 1284) — المدة: 20s
+[2026-06-24 12:14:49] INFO [MetricsThread] app.services.shared_state: [system] (MetricsThread) 📊 CPU: 10.5% | RAM: 34.6% | Disk: 66.4%
+[2026-06-24 12:14:50] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: SearchIndexer.exe (PID: 14564) — المدة: 16s
+[2026-06-24 12:14:50] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: wenativehost.exe (PID: 13448) — المدة: 11s
+[2026-06-24 12:14:50] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: dllhost.exe (PID: 15016) — المدة: 6s
+[2026-06-24 12:14:50] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedgewebview2.exe (PID: 11312) — المدة: 11s
+[2026-06-24 12:14:50] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedgewebview2.exe (PID: 11028) — المدة: 11s
+[2026-06-24 12:14:50] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedgewebview2.exe (PID: 14136) — المدة: 6s
+[2026-06-24 12:14:55] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 8928) — المدة: 5s
+[2026-06-24 12:14:55] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: ctfmon.exe (PID: 12028) — المدة: 5s
+[2026-06-24 12:15:00] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: wenativehost.exe (PID: 13448) — المدة: 5s
+[2026-06-24 12:15:00] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 9660) — المدة: 48s
+[2026-06-24 12:15:00] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 14828) — المدة: 32s
+[2026-06-24 12:15:01] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: RuntimeBroker.exe (PID: 13876) — المدة: 5s
+[2026-06-24 12:15:06] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: RuntimeBroker.exe (PID: 10016) — المدة: 5s
+[2026-06-24 12:15:06] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 12684) — المدة: 5s
+[2026-06-24 12:15:06] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: sqlservr.exe (PID: 14712) — المدة: 15s
+[2026-06-24 12:15:06] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: ctfmon.exe (PID: 12028) — المدة: 5s
+[2026-06-24 12:15:06] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 10812) — المدة: 5s
+[2026-06-24 12:15:11] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: wenativehost.exe (PID: 13448) — المدة: 5s
+[2026-06-24 12:15:11] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 9340) — المدة: 5s
+[2026-06-24 12:15:13] INFO [NetworkThread] app.services.shared_state: [network] (NetworkThread) 🌐 اتصالات نشطة: 55 | IPs مميزة: 6
+[2026-06-24 12:15:17] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: SearchIndexer.exe (PID: 14564) — المدة: 5s
+[2026-06-24 12:15:17] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: dllhost.exe (PID: 6692) — المدة: 5s
+[2026-06-24 12:15:17] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 13276) — المدة: 112s
+[2026-06-24 12:15:20] INFO [MetricsThread] app.services.shared_state: [system] (MetricsThread) 📊 CPU: 16.8% | RAM: 34.7% | Disk: 66.4%
+[2026-06-24 12:15:24] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 9660) — المدة: 5s
+[2026-06-24 12:15:29] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: CrossDeviceService.exe (PID: 9280) — المدة: 23s
+[2026-06-24 12:15:29] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 8644) — المدة: 50s
+[2026-06-24 12:15:29] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: wenativehost.exe (PID: 13448) — المدة: 12s
+[2026-06-24 12:15:29] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: CrossDeviceResume.exe (PID: 9076) — المدة: 23s
+[2026-06-24 12:15:29] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 9112) — المدة: 23s
+[2026-06-24 12:15:29] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 9340) — المدة: 12s
+[2026-06-24 12:15:29] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 تتبع العمليات: 150 عملية نشطة في السجل
+[2026-06-24 12:15:34] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 8984) — المدة: 44s
+[2026-06-24 12:15:34] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: SystemSettings.exe (PID: 16092) — المدة: 5s
+[2026-06-24 12:15:34] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: BridgeCommunication.exe (PID: 8780) — المدة: 44s
+[2026-06-24 12:15:34] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: RtkAudUService64.exe (PID: 8656) — المدة: 44s
+[2026-06-24 12:15:39] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: TextInputHost.exe (PID: 12472) — المدة: 5s
+[2026-06-24 12:15:39] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 9660) — المدة: 10s
+[2026-06-24 12:15:39] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: sqlservr.exe (PID: 14712) — المدة: 5s
+[2026-06-24 12:15:39] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: Widgets.exe (PID: 9920) — المدة: 5s
+[2026-06-24 12:15:45] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: wenativehost.exe (PID: 13448) — المدة: 10s
+[2026-06-24 12:15:51] INFO [MetricsThread] app.services.shared_state: [system] (MetricsThread) 📊 CPU: 15.7% | RAM: 35.7% | Disk: 66.4%
+[2026-06-24 12:15:51] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 9660) — المدة: 5s
+[2026-06-24 12:15:53] INFO [NetworkThread] app.services.shared_state: [network] (NetworkThread) 🌐 اتصالات نشطة: 64 | IPs مميزة: 6
+[2026-06-24 12:15:56] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 14828) — المدة: 27s
+[2026-06-24 12:15:56] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 13276) — المدة: 34s
+[2026-06-24 12:16:02] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: CrossDeviceService.exe (PID: 9280) — المدة: 5s
+[2026-06-24 12:16:02] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 1548) — المدة: 32s
+[2026-06-24 12:16:02] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 12388) — المدة: 5s
+[2026-06-24 12:16:07] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: CrossDeviceResume.exe (PID: 9076) — المدة: 27s
+[2026-06-24 12:16:07] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 9660) — المدة: 5s
+[2026-06-24 12:16:07] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: BridgeCommunication.exe (PID: 8780) — المدة: 27s
+[2026-06-24 12:16:07] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 9112) — المدة: 17s
+[2026-06-24 12:16:12] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: taskhostw.exe (PID: 13924) — المدة: 5s
+[2026-06-24 12:16:12] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedgewebview2.exe (PID: 11700) — المدة: 5s
+[2026-06-24 12:16:12] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: NisSrv.exe (PID: 13004) — المدة: 5s
+[2026-06-24 12:16:12] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 8196) — المدة: 43s
+[2026-06-24 12:16:17] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: SearchIndexer.exe (PID: 14564) — المدة: 5s
+[2026-06-24 12:16:17] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: wenativehost.exe (PID: 13448) — المدة: 15s
+[2026-06-24 12:16:17] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 10184) — المدة: 10s
+[2026-06-24 12:16:18] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: sqlservr.exe (PID: 14712) — المدة: 5s
+[2026-06-24 12:16:18] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 9660) — المدة: 5s
+[2026-06-24 12:16:22] INFO [MetricsThread] app.services.shared_state: [system] (MetricsThread) 📊 CPU: 6.2% | RAM: 35.8% | Disk: 66.4%
+[2026-06-24 12:16:24] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: CrossDeviceService.exe (PID: 9280) — المدة: 5s
+[2026-06-24 12:16:24] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: RuntimeBroker.exe (PID: 14740) — المدة: 5s
+[2026-06-24 12:16:24] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 9112) — المدة: 5s
+[2026-06-24 12:16:29] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: taskhostw.exe (PID: 16356) — المدة: 11s
+[2026-06-24 12:16:29] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: sppsvc.exe (PID: 15020) — المدة: 6s
+[2026-06-24 12:16:29] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: BridgeCommunication.exe (PID: 8780) — المدة: 16s
+[2026-06-24 12:16:29] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: RtkAudUService64.exe (PID: 8656) — المدة: 49s
+[2026-06-24 12:16:29] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: CrossDeviceResume.exe (PID: 9076) — المدة: 11s
+[2026-06-24 12:16:29] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 8984) — المدة: 49s
+[2026-06-24 12:16:32] INFO [NetworkThread] app.services.shared_state: [network] (NetworkThread) 🌐 اتصالات نشطة: 68 | IPs مميزة: 6
+[2026-06-24 12:16:34] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: SearchIndexer.exe (PID: 14564) — المدة: 11s
+[2026-06-24 12:16:34] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 14724) — المدة: 5s
+[2026-06-24 12:16:34] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: wenativehost.exe (PID: 13448) — المدة: 5s
+[2026-06-24 12:16:34] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: dllhost.exe (PID: 4652) — المدة: 5s
+[2026-06-24 12:16:34] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: sqlservr.exe (PID: 14712) — المدة: 5s
+[2026-06-24 12:16:34] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 9660) — المدة: 11s
+[2026-06-24 12:16:34] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 تتبع العمليات: 150 عملية نشطة في السجل
+[2026-06-24 12:16:45] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 9112) — المدة: 10s
+[2026-06-24 12:16:45] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: WMIADAP.exe (PID: 9092) — المدة: 15s
+[2026-06-24 12:16:50] WARNING [Thread-119 (process_request_thread)] app.services.shared_state: [thread] (API) 🔄 وضع التشغيل: Unsafe Mode ⚠️
+[2026-06-24 12:16:50] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: wenativehost.exe (PID: 13448) — المدة: 5s
+[2026-06-24 12:16:53] INFO [MetricsThread] app.services.shared_state: [system] (MetricsThread) 📊 CPU: 9.0% | RAM: 35.4% | Disk: 66.4%
+[2026-06-24 12:16:56] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: CrossDeviceResume.exe (PID: 9076) — المدة: 21s
+[2026-06-24 12:17:01] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: sqlservr.exe (PID: 14712) — المدة: 5s
+[2026-06-24 12:17:01] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 9660) — المدة: 15s
+[2026-06-24 12:17:06] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: WMIADAP.exe (PID: 9092) — المدة: 15s
+[2026-06-24 12:17:06] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: CrossDeviceResume.exe (PID: 9076) — المدة: 5s
+[2026-06-24 12:17:10] INFO [NetworkThread] app.services.shared_state: [network] (NetworkThread) 🌐 اتصالات نشطة: 71 | IPs مميزة: 6
+[2026-06-24 12:17:12] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: sqlservr.exe (PID: 14712) — المدة: 5s
+[2026-06-24 12:17:12] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 13276) — المدة: 69s
+[2026-06-24 12:17:17] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: wenativehost.exe (PID: 13448) — المدة: 16s
+[2026-06-24 12:17:17] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: dllhost.exe (PID: 8960) — المدة: 42s
+[2026-06-24 12:17:17] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: SearchIndexer.exe (PID: 14564) — المدة: 6s
+[2026-06-24 12:17:22] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: Widgets.exe (PID: 9920) — المدة: 5s
+[2026-06-24 12:17:22] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 16180) — المدة: 5s
+[2026-06-24 12:17:24] INFO [MetricsThread] app.services.shared_state: [system] (MetricsThread) 📊 CPU: 15.2% | RAM: 35.4% | Disk: 66.4%
+[2026-06-24 12:17:28] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 9112) — المدة: 5s
+[2026-06-24 12:17:28] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 9660) — المدة: 21s
+[2026-06-24 12:17:28] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: WMIADAP.exe (PID: 9092) — المدة: 5s
+[2026-06-24 12:17:33] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: RuntimeBroker.exe (PID: 10016) — المدة: 5s
+[2026-06-24 12:17:33] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 8544) — المدة: 174s
+[2026-06-24 12:17:33] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: sqlservr.exe (PID: 14712) — المدة: 5s
+[2026-06-24 12:17:33] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: ShellHost.exe (PID: 8612) — المدة: 174s
+[2026-06-24 12:17:33] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: BridgeCommunication.exe (PID: 8780) — المدة: 58s
+[2026-06-24 12:17:33] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: RtkAudUService64.exe (PID: 8656) — المدة: 58s
+[2026-06-24 12:17:33] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedgewebview2.exe (PID: 11028) — المدة: 5s
+[2026-06-24 12:17:33] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: CrossDeviceResume.exe (PID: 9076) — المدة: 22s
+[2026-06-24 12:17:33] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 8984) — المدة: 58s
+[2026-06-24 12:17:38] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: Widgets.exe (PID: 9920) — المدة: 5s
+[2026-06-24 12:17:38] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: wenativehost.exe (PID: 13448) — المدة: 5s
+[2026-06-24 12:17:38] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 10184) — المدة: 5s
+[2026-06-24 12:17:38] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedgewebview2.exe (PID: 11700) — المدة: 5s
+[2026-06-24 12:17:38] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: ctfmon.exe (PID: 12028) — المدة: 5s
+[2026-06-24 12:17:38] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 تتبع العمليات: 150 عملية نشطة في السجل
+[2026-06-24 12:17:45] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: SearchIndexer.exe (PID: 14564) — المدة: 10s
+[2026-06-24 12:17:50] INFO [NetworkThread] app.services.shared_state: [network] (NetworkThread) 🌐 اتصالات نشطة: 76 | IPs مميزة: 8
+[2026-06-24 12:17:50] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: RadeonSoftware.exe (PID: 11784) — المدة: 16s
+[2026-06-24 12:17:50] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 13276) — المدة: 32s
+[2026-06-24 12:17:50] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 9660) — المدة: 11s
+[2026-06-24 12:17:50] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: wenativehost.exe (PID: 13448) — المدة: 6s
+[2026-06-24 12:17:56] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: CrossDeviceService.exe (PID: 9280) — المدة: 5s
+[2026-06-24 12:17:56] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 14828) — المدة: 86s
+[2026-06-24 12:17:56] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: WMIADAP.exe (PID: 9092) — المدة: 22s
+[2026-06-24 12:17:56] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 9112) — المدة: 5s
+[2026-06-24 12:17:56] INFO [MetricsThread] app.services.shared_state: [system] (MetricsThread) 📊 CPU: 7.3% | RAM: 35.2% | Disk: 66.4%
+[2026-06-24 12:17:57] WARNING [MetricsThread] app.services.shared_state: [thread] (UnsafeThread) ⚠️ Race Condition: تلف بيانات في metrics.cpu_percent | Data Corruption Detected
+[2026-06-24 12:17:59] WARNING [MetricsThread] app.services.shared_state: [thread] (UnsafeThread) ⚠️ Race Condition: تلف بيانات في metrics.cpu_percent | Data Corruption Detected
+[2026-06-24 12:18:01] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 8984) — المدة: 10s
+[2026-06-24 12:18:01] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: CrossDeviceResume.exe (PID: 9076) — المدة: 10s
+[2026-06-24 12:18:01] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: BridgeCommunication.exe (PID: 8780) — المدة: 22s
+[2026-06-24 12:18:01] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 16180) — المدة: 5s
+[2026-06-24 12:18:03] WARNING [MetricsThread] app.services.shared_state: [thread] (UnsafeThread) ⚠️ Race Condition: تلف بيانات في metrics.cpu_percent | Data Corruption Detected
+[2026-06-24 12:18:07] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedgewebview2.exe (PID: 10248) — المدة: 5s
+[2026-06-24 12:18:07] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 14828) — المدة: 5s
+[2026-06-24 12:18:07] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: sqlservr.exe (PID: 14712) — المدة: 5s
+[2026-06-24 12:18:07] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: wenativehost.exe (PID: 13448) — المدة: 10s
+[2026-06-24 12:18:13] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 8984) — المدة: 6s
+[2026-06-24 12:18:13] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: WMIADAP.exe (PID: 9092) — المدة: 11s
+[2026-06-24 12:18:13] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 9660) — المدة: 17s
+[2026-06-24 12:18:13] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: CrossDeviceResume.exe (PID: 9076) — المدة: 6s
+[2026-06-24 12:18:18] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: wenativehost.exe (PID: 13448) — المدة: 5s
+[2026-06-24 12:18:18] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: dllhost.exe (PID: 12172) — المدة: 11s
+[2026-06-24 12:18:18] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: sqlservr.exe (PID: 14712) — المدة: 5s
+[2026-06-24 12:18:18] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedgewebview2.exe (PID: 11028) — المدة: 5s
+[2026-06-24 12:18:23] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: RadeonSoftware.exe (PID: 11784) — المدة: 10s
+[2026-06-24 12:18:23] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 9660) — المدة: 5s
+[2026-06-24 12:18:23] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: SearchIndexer.exe (PID: 14564) — المدة: 5s
+[2026-06-24 12:18:24] INFO [Thread-218 (process_request_thread)] app.services.shared_state: [thread] (API) 🔄 وضع التشغيل: Safe Mode 🔒
+[2026-06-24 12:18:28] INFO [MetricsThread] app.services.shared_state: [system] (MetricsThread) 📊 CPU: 11.2% | RAM: 35.6% | Disk: 66.4%
+[2026-06-24 12:18:29] INFO [NetworkThread] app.services.shared_state: [network] (NetworkThread) 🌐 اتصالات نشطة: 74 | IPs مميزة: 7
+[2026-06-24 12:18:30] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: wenativehost.exe (PID: 13448) — المدة: 5s
+[2026-06-24 12:18:30] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: BridgeCommunication.exe (PID: 8780) — المدة: 22s
+[2026-06-24 12:18:30] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: RtkAudUService64.exe (PID: 8656) — المدة: 49s
+[2026-06-24 12:18:30] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: CrossDeviceResume.exe (PID: 9076) — المدة: 10s
+[2026-06-24 12:18:30] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 8984) — المدة: 10s
+[2026-06-24 12:18:35] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: sqlservr.exe (PID: 14712) — المدة: 12s
+[2026-06-24 12:18:35] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 14828) — المدة: 12s
+[2026-06-24 12:18:35] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: msedgewebview2.exe (PID: 11028) — المدة: 6s
+[2026-06-24 12:18:35] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 7320) — المدة: 310s
+[2026-06-24 12:18:35] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 9660) — المدة: 6s
+[2026-06-24 12:18:41] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 9112) — المدة: 5s
+[2026-06-24 12:18:46] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: svchost.exe (PID: 8984) — المدة: 10s
+[2026-06-24 12:18:46] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: CrossDeviceResume.exe (PID: 9076) — المدة: 10s
+[2026-06-24 12:18:46] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 تتبع العمليات: 150 عملية نشطة في السجل
+[2026-06-24 12:18:50] INFO [Thread-4 (process_request_thread)] app.services.socketio_events: Client disconnected
+[2026-06-24 12:18:50] INFO [Thread-4 (process_request_thread)] app.services.shared_state: [system] (SocketIO) 🔌 عميل قطع الاتصال
+[2026-06-24 12:18:52] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: RtkAudUService64.exe (PID: 8656) — المدة: 15s
+[2026-06-24 12:18:52] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: BridgeCommunication.exe (PID: 8780) — المدة: 15s
+[2026-06-24 12:18:52] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: dllhost.exe (PID: 8948) — المدة: 5s
+[2026-06-24 12:18:57] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: SearchIndexer.exe (PID: 14564) — المدة: 5s
+[2026-06-24 12:18:57] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 1604) — المدة: 332s
+[2026-06-24 12:18:57] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 2568) — المدة: 28s
+[2026-06-24 12:18:57] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: wenativehost.exe (PID: 13448) — المدة: 16s
+[2026-06-24 12:18:57] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 1928) — المدة: 28s
+[2026-06-24 12:18:57] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 13276) — المدة: 61s
+[2026-06-24 12:18:57] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 14828) — المدة: 11s
+[2026-06-24 12:18:57] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 2260) — المدة: 332s
+[2026-06-24 12:18:57] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: sqlservr.exe (PID: 14712) — المدة: 5s
+[2026-06-24 12:18:57] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 9660) — المدة: 5s
+[2026-06-24 12:18:57] INFO [ProcessHistoryThread] app.services.shared_state: [system] (ProcessHistoryThread) 📋 انتهت العملية: chrome.exe (PID: 10172) — المدة: 332s
+[2026-06-24 12:18:59] INFO [MetricsThread] app.services.shared_state: [system] (MetricsThread) 📊 CPU: 5.3% | RAM: 31.4% | Disk: 66.4%
